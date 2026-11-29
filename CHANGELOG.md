@@ -6,6 +6,13 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
+- `bin/sqa-cli` activates the checkout's bundle before loading anything
+  (`SQA::CLI::LaunchBundle`), resolving a relative `BUNDLE_GEMFILE` against
+  the checkout. Fixes `cannot load such file -- sqa` when run from source.
+- `sqa` dependency floor: `>= 0.1.0`, the first release backed by the SQLite stores.
+
+## [0.1.0] - 2026-09-18
+- Coordinated version bump to v0.1.0 across the SQA workspace.
 
 ## [0.3.0] - 2026-07-02
 - Coordinated version bump to v0.3.0 across the SQA workspace.

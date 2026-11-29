@@ -15,13 +15,12 @@ module SQA
         def print_comparison_table(results_data)
           # Kept as format() (not the pre-padded literal RuboCop suggests) to stay
           # parallel with print_comparison_row and keep the column widths visible.
-          # rubocop:disable Style/RedundantFormat
+          # rubocop:disable-next Style/RedundantFormat
           puts format(
             "\n%<strategy>-20s %<return>10s %<sharpe>10s %<drawdown>10s %<win_rate>10s %<trades>10s",
             strategy: 'Strategy', return: 'Return%', sharpe: 'Sharpe', drawdown: 'Drawdown%',
             win_rate: 'WinRate%', trades: 'Trades'
           )
-          # rubocop:enable Style/RedundantFormat
           puts '-' * 70
           results_data.each { |r| print_comparison_row(r) }
         end

@@ -1,6 +1,11 @@
 #!/usr/bin/env ruby
 # frozen_string_literal: true
 
+# Activate the checkout's bundle before anything else is required; a no-op
+# when this is the installed gem's executable. See SQA::CLI::LaunchBundle.
+require_relative '../lib/sqa/cli/launch_bundle'
+SQA::CLI::LaunchBundle.activate!(File.expand_path('..', __dir__))
+
 require 'debug_me'
 
 class Object
