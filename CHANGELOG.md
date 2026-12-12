@@ -6,6 +6,13 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
+### Added
+- `sqa chart` draws a price chart inline in iTerm2: candlesticks (or `--type line`) with
+  moving averages (`--sma 20,50`, or `none`) over a volume panel, for the last `--days`
+  calendar days in sqa's market store. `--output` writes `.png/.svg/.pdf/.html` or the
+  Vega-Lite `.json` instead. Built on the new `sqa-chart` gem; needs `vl-convert` on `PATH`
+  and iTerm2's `imgcat` for display.
+
 ### Changed
 - The executable is renamed from `sqa-cli` to `sqa` (`bin/sqa`). The gem is still `sqa-cli`
   (`gem install sqa-cli`, `require "sqa-cli"`).

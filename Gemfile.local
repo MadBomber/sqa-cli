@@ -15,4 +15,5 @@ gemspec
 
 gem 'sqa',      path: '../sqa'
 gem 'sqa-tai',  path: '../sqa-tai'
+gem 'sqa-chart', path: '../sqa-chart'
 gem 'debug_me', github: 'madbomber/debug_me'

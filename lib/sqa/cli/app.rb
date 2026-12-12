@@ -5,6 +5,7 @@ require 'thor'
 require_relative 'version'
 require_relative 'commands/analyze'
 require_relative 'commands/backtest'
+require_relative 'commands/chart'
 require_relative 'commands/finviz'
 require_relative 'commands/genetic'
 require_relative 'commands/indicators'
@@ -105,6 +106,18 @@ module SQA
                                        desc: 'Indicators to add (any TA-Lib indicator), comma or space separated'
       opt Commands::Show, :csv, type: :string, banner: 'FILE', desc: 'Save table data to CSV file'
       def show = run_command(Commands::Show)
+
+      desc 'chart', 'Draw a price chart inline in iTerm2 (Vega-Lite via sqa-chart)'
+      long_desc Commands::Chart::DESCRIPTION, wrap: false
+      opt Commands::Chart, :days, aliases: '-d', type: :numeric, banner: 'DAYS', desc: 'Calendar days to chart'
+      opt Commands::Chart, :type, type: :string, enum: Commands::Chart::TYPES, banner: 'TYPE', desc: 'Chart type'
+      opt Commands::Chart, :sma, aliases: '-s', type: :array, banner: '20,50',
+                                 desc: 'Moving-average periods, comma or space separated (or none)'
+      opt Commands::Chart, :width, aliases: '-W', type: :string, banner: 'N|Npx|N%',
+                                   desc: 'imgcat display width: cells, pixels, or percent'
+      opt Commands::Chart, :output, aliases: '-o', type: :string, banner: 'FILE',
+                                    desc: 'Write .png/.svg/.pdf/.html/.json instead of displaying'
+      def chart = run_command(Commands::Chart)
 
       desc 'analyze', 'Run various analysis methods (FPOP, regime, seasonal)'
       long_desc Commands::ANALYZE_DESCRIPTION, wrap: false
