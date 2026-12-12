@@ -25,7 +25,7 @@
       
       
       <link rel="icon" href="../assets/images/favicon.png">
-      <meta name="generator" content="mkdocs-1.6.1, mkdocs-material-9.7.6">
+      <meta name="generator" content="mkdocs-1.6.1, mkdocs-material-9.8.2">
     
     
       
@@ -33,10 +33,10 @@
       
     
     
-      <link rel="stylesheet" href="../assets/stylesheets/main.484c7ddc.min.css">
+      <link rel="stylesheet" href="../assets/stylesheets/main.57a0d79d.min.css">
       
         
-        <link rel="stylesheet" href="../assets/stylesheets/palette.ab4e12ef.min.css">
+        <link rel="stylesheet" href="../assets/stylesheets/palette.fb2fffe2.min.css">
       
       
 
@@ -1675,20 +1675,20 @@
 <h2 id="commands">Commands<a class="headerlink" href="#commands" title="Permanent link">&para;</a></h2>
 <h3 id="help">help<a class="headerlink" href="#help" title="Permanent link">&para;</a></h3>
 <p>Show general help or command-specific help.</p>
-<div class="language-bash highlight"><pre><span></span><code><span id="__span-1-1"><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a>sqa-cli<span class="w"> </span><span class="nb">help</span>
-</span><span id="__span-1-2"><a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a>sqa-cli<span class="w"> </span><span class="nb">help</span><span class="w"> </span><span class="o">[</span>command<span class="o">]</span>
+<div class="language-bash highlight"><pre><span></span><code><span id="__span-1-1"><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a>sqa<span class="w"> </span><span class="nb">help</span>
+</span><span id="__span-1-2"><a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a>sqa<span class="w"> </span><span class="nb">help</span><span class="w"> </span><span class="o">[</span>command<span class="o">]</span>
 </span></code></pre></div>
 <h3 id="version">version<a class="headerlink" href="#version" title="Permanent link">&para;</a></h3>
 <p>Display the SQA CLI version.</p>
-<div class="language-bash highlight"><pre><span></span><code><span id="__span-2-1"><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a>sqa-cli<span class="w"> </span>version
+<div class="language-bash highlight"><pre><span></span><code><span id="__span-2-1"><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a>sqa<span class="w"> </span>version
 </span></code></pre></div>
 <p><strong>Output:</strong>
-<div class="language-text highlight"><pre><span></span><code><span id="__span-3-1"><a id="__codelineno-3-1" name="__codelineno-3-1" href="#__codelineno-3-1"></a>sqa-cli version 0.1.0
+<div class="language-text highlight"><pre><span></span><code><span id="__span-3-1"><a id="__codelineno-3-1" name="__codelineno-3-1" href="#__codelineno-3-1"></a>sqa version 0.1.0
 </span></code></pre></div></p>
 <h2 id="analysis-commands">Analysis Commands<a class="headerlink" href="#analysis-commands" title="Permanent link">&para;</a></h2>
 <h3 id="analyze">analyze<a class="headerlink" href="#analyze" title="Permanent link">&para;</a></h3>
 <p>Run various analysis methods on stock data.</p>
-<div class="language-bash highlight"><pre><span></span><code><span id="__span-4-1"><a id="__codelineno-4-1" name="__codelineno-4-1" href="#__codelineno-4-1"></a>sqa-cli<span class="w"> </span>analyze<span class="w"> </span><span class="o">[</span>options<span class="o">]</span>
+<div class="language-bash highlight"><pre><span></span><code><span id="__span-4-1"><a id="__codelineno-4-1" name="__codelineno-4-1" href="#__codelineno-4-1"></a>sqa<span class="w"> </span>analyze<span class="w"> </span><span class="o">[</span>options<span class="o">]</span>
 </span></code></pre></div>
 <p><strong>Options:</strong></p>
 <table>
@@ -1731,17 +1731,17 @@
 </ul>
 <p><strong>Examples:</strong></p>
 <div class="language-bash highlight"><pre><span></span><code><span id="__span-5-1"><a id="__codelineno-5-1" name="__codelineno-5-1" href="#__codelineno-5-1"></a><span class="c1"># Run all analysis methods</span>
-</span><span id="__span-5-2"><a id="__codelineno-5-2" name="__codelineno-5-2" href="#__codelineno-5-2"></a>sqa-cli<span class="w"> </span>analyze<span class="w"> </span>--ticker<span class="w"> </span>AAPL<span class="w"> </span>--methods<span class="w"> </span>all
+</span><span id="__span-5-2"><a id="__codelineno-5-2" name="__codelineno-5-2" href="#__codelineno-5-2"></a>sqa<span class="w"> </span>analyze<span class="w"> </span>--ticker<span class="w"> </span>AAPL<span class="w"> </span>--methods<span class="w"> </span>all
 </span><span id="__span-5-3"><a id="__codelineno-5-3" name="__codelineno-5-3" href="#__codelineno-5-3"></a>
 </span><span id="__span-5-4"><a id="__codelineno-5-4" name="__codelineno-5-4" href="#__codelineno-5-4"></a><span class="c1"># Run specific methods</span>
-</span><span id="__span-5-5"><a id="__codelineno-5-5" name="__codelineno-5-5" href="#__codelineno-5-5"></a>sqa-cli<span class="w"> </span>analyze<span class="w"> </span>--ticker<span class="w"> </span>MSFT<span class="w"> </span>--methods<span class="w"> </span>fpop,regime
+</span><span id="__span-5-5"><a id="__codelineno-5-5" name="__codelineno-5-5" href="#__codelineno-5-5"></a>sqa<span class="w"> </span>analyze<span class="w"> </span>--ticker<span class="w"> </span>MSFT<span class="w"> </span>--methods<span class="w"> </span>fpop,regime
 </span><span id="__span-5-6"><a id="__codelineno-5-6" name="__codelineno-5-6" href="#__codelineno-5-6"></a>
 </span><span id="__span-5-7"><a id="__codelineno-5-7" name="__codelineno-5-7" href="#__codelineno-5-7"></a><span class="c1"># Custom parameters</span>
-</span><span id="__span-5-8"><a id="__codelineno-5-8" name="__codelineno-5-8" href="#__codelineno-5-8"></a>sqa-cli<span class="w"> </span>analyze<span class="w"> </span>--ticker<span class="w"> </span>GOOGL<span class="w"> </span>--methods<span class="w"> </span>fpop<span class="w"> </span>--fpop-periods<span class="w"> </span><span class="m">15</span>
+</span><span id="__span-5-8"><a id="__codelineno-5-8" name="__codelineno-5-8" href="#__codelineno-5-8"></a>sqa<span class="w"> </span>analyze<span class="w"> </span>--ticker<span class="w"> </span>GOOGL<span class="w"> </span>--methods<span class="w"> </span>fpop<span class="w"> </span>--fpop-periods<span class="w"> </span><span class="m">15</span>
 </span></code></pre></div>
 <h3 id="backtest">backtest<a class="headerlink" href="#backtest" title="Permanent link">&para;</a></h3>
 <p>Run strategy backtests on historical data.</p>
-<div class="language-bash highlight"><pre><span></span><code><span id="__span-6-1"><a id="__codelineno-6-1" name="__codelineno-6-1" href="#__codelineno-6-1"></a>sqa-cli<span class="w"> </span>backtest<span class="w"> </span><span class="o">[</span>options<span class="o">]</span>
+<div class="language-bash highlight"><pre><span></span><code><span id="__span-6-1"><a id="__codelineno-6-1" name="__codelineno-6-1" href="#__codelineno-6-1"></a>sqa<span class="w"> </span>backtest<span class="w"> </span><span class="o">[</span>options<span class="o">]</span>
 </span></code></pre></div>
 <p><strong>Options:</strong></p>
 <table>
@@ -1795,17 +1795,17 @@
 </ul>
 <p><strong>Examples:</strong></p>
 <div class="language-bash highlight"><pre><span></span><code><span id="__span-7-1"><a id="__codelineno-7-1" name="__codelineno-7-1" href="#__codelineno-7-1"></a><span class="c1"># Backtest RSI strategy</span>
-</span><span id="__span-7-2"><a id="__codelineno-7-2" name="__codelineno-7-2" href="#__codelineno-7-2"></a>sqa-cli<span class="w"> </span>backtest<span class="w"> </span>--ticker<span class="w"> </span>AAPL<span class="w"> </span>--strategy<span class="w"> </span>RSI
+</span><span id="__span-7-2"><a id="__codelineno-7-2" name="__codelineno-7-2" href="#__codelineno-7-2"></a>sqa<span class="w"> </span>backtest<span class="w"> </span>--ticker<span class="w"> </span>AAPL<span class="w"> </span>--strategy<span class="w"> </span>RSI
 </span><span id="__span-7-3"><a id="__codelineno-7-3" name="__codelineno-7-3" href="#__codelineno-7-3"></a>
 </span><span id="__span-7-4"><a id="__codelineno-7-4" name="__codelineno-7-4" href="#__codelineno-7-4"></a><span class="c1"># Compare all strategies</span>
-</span><span id="__span-7-5"><a id="__codelineno-7-5" name="__codelineno-7-5" href="#__codelineno-7-5"></a>sqa-cli<span class="w"> </span>backtest<span class="w"> </span>--ticker<span class="w"> </span>AAPL<span class="w"> </span>--compare
+</span><span id="__span-7-5"><a id="__codelineno-7-5" name="__codelineno-7-5" href="#__codelineno-7-5"></a>sqa<span class="w"> </span>backtest<span class="w"> </span>--ticker<span class="w"> </span>AAPL<span class="w"> </span>--compare
 </span><span id="__span-7-6"><a id="__codelineno-7-6" name="__codelineno-7-6" href="#__codelineno-7-6"></a>
 </span><span id="__span-7-7"><a id="__codelineno-7-7" name="__codelineno-7-7" href="#__codelineno-7-7"></a><span class="c1"># Custom capital and commission</span>
-</span><span id="__span-7-8"><a id="__codelineno-7-8" name="__codelineno-7-8" href="#__codelineno-7-8"></a>sqa-cli<span class="w"> </span>backtest<span class="w"> </span>--ticker<span class="w"> </span>MSFT<span class="w"> </span>--strategy<span class="w"> </span>MACD<span class="w"> </span>--capital<span class="w"> </span><span class="m">50000</span><span class="w"> </span>--commission<span class="w"> </span><span class="m">5</span>.0
+</span><span id="__span-7-8"><a id="__codelineno-7-8" name="__codelineno-7-8" href="#__codelineno-7-8"></a>sqa<span class="w"> </span>backtest<span class="w"> </span>--ticker<span class="w"> </span>MSFT<span class="w"> </span>--strategy<span class="w"> </span>MACD<span class="w"> </span>--capital<span class="w"> </span><span class="m">50000</span><span class="w"> </span>--commission<span class="w"> </span><span class="m">5</span>.0
 </span></code></pre></div>
 <h3 id="pattern">pattern<a class="headerlink" href="#pattern" title="Permanent link">&para;</a></h3>
 <p>Discover profitable trading patterns using reverse engineering.</p>
-<div class="language-bash highlight"><pre><span></span><code><span id="__span-8-1"><a id="__codelineno-8-1" name="__codelineno-8-1" href="#__codelineno-8-1"></a>sqa-cli<span class="w"> </span>pattern<span class="w"> </span><span class="o">[</span>options<span class="o">]</span>
+<div class="language-bash highlight"><pre><span></span><code><span id="__span-8-1"><a id="__codelineno-8-1" name="__codelineno-8-1" href="#__codelineno-8-1"></a>sqa<span class="w"> </span>pattern<span class="w"> </span><span class="o">[</span>options<span class="o">]</span>
 </span></code></pre></div>
 <p><strong>Options:</strong></p>
 <table>
@@ -1861,17 +1861,17 @@
 </table>
 <p><strong>Examples:</strong></p>
 <div class="language-bash highlight"><pre><span></span><code><span id="__span-9-1"><a id="__codelineno-9-1" name="__codelineno-9-1" href="#__codelineno-9-1"></a><span class="c1"># Find patterns with 10% gain</span>
-</span><span id="__span-9-2"><a id="__codelineno-9-2" name="__codelineno-9-2" href="#__codelineno-9-2"></a>sqa-cli<span class="w"> </span>pattern<span class="w"> </span>--ticker<span class="w"> </span>AAPL<span class="w"> </span>--min-gain<span class="w"> </span><span class="m">10</span>
+</span><span id="__span-9-2"><a id="__codelineno-9-2" name="__codelineno-9-2" href="#__codelineno-9-2"></a>sqa<span class="w"> </span>pattern<span class="w"> </span>--ticker<span class="w"> </span>AAPL<span class="w"> </span>--min-gain<span class="w"> </span><span class="m">10</span>
 </span><span id="__span-9-3"><a id="__codelineno-9-3" name="__codelineno-9-3" href="#__codelineno-9-3"></a>
 </span><span id="__span-9-4"><a id="__codelineno-9-4" name="__codelineno-9-4" href="#__codelineno-9-4"></a><span class="c1"># Generate strategies from patterns</span>
-</span><span id="__span-9-5"><a id="__codelineno-9-5" name="__codelineno-9-5" href="#__codelineno-9-5"></a>sqa-cli<span class="w"> </span>pattern<span class="w"> </span>--ticker<span class="w"> </span>TSLA<span class="w"> </span>--min-gain<span class="w"> </span><span class="m">15</span><span class="w"> </span>--generate
+</span><span id="__span-9-5"><a id="__codelineno-9-5" name="__codelineno-9-5" href="#__codelineno-9-5"></a>sqa<span class="w"> </span>pattern<span class="w"> </span>--ticker<span class="w"> </span>TSLA<span class="w"> </span>--min-gain<span class="w"> </span><span class="m">15</span><span class="w"> </span>--generate
 </span><span id="__span-9-6"><a id="__codelineno-9-6" name="__codelineno-9-6" href="#__codelineno-9-6"></a>
 </span><span id="__span-9-7"><a id="__codelineno-9-7" name="__codelineno-9-7" href="#__codelineno-9-7"></a><span class="c1"># Export to CSV</span>
-</span><span id="__span-9-8"><a id="__codelineno-9-8" name="__codelineno-9-8" href="#__codelineno-9-8"></a>sqa-cli<span class="w"> </span>pattern<span class="w"> </span>--ticker<span class="w"> </span>MSFT<span class="w"> </span>--min-gain<span class="w"> </span><span class="m">12</span><span class="w"> </span>--export<span class="w"> </span>patterns.csv
+</span><span id="__span-9-8"><a id="__codelineno-9-8" name="__codelineno-9-8" href="#__codelineno-9-8"></a>sqa<span class="w"> </span>pattern<span class="w"> </span>--ticker<span class="w"> </span>MSFT<span class="w"> </span>--min-gain<span class="w"> </span><span class="m">12</span><span class="w"> </span>--export<span class="w"> </span>patterns.csv
 </span></code></pre></div>
 <h3 id="genetic">genetic<a class="headerlink" href="#genetic" title="Permanent link">&para;</a></h3>
 <p>Evolve strategy parameters using genetic programming.</p>
-<div class="language-bash highlight"><pre><span></span><code><span id="__span-10-1"><a id="__codelineno-10-1" name="__codelineno-10-1" href="#__codelineno-10-1"></a>sqa-cli<span class="w"> </span>genetic<span class="w"> </span><span class="o">[</span>options<span class="o">]</span>
+<div class="language-bash highlight"><pre><span></span><code><span id="__span-10-1"><a id="__codelineno-10-1" name="__codelineno-10-1" href="#__codelineno-10-1"></a>sqa<span class="w"> </span>genetic<span class="w"> </span><span class="o">[</span>options<span class="o">]</span>
 </span></code></pre></div>
 <p><strong>Options:</strong></p>
 <table>
@@ -1912,17 +1912,17 @@
 </table>
 <p><strong>Examples:</strong></p>
 <div class="language-bash highlight"><pre><span></span><code><span id="__span-11-1"><a id="__codelineno-11-1" name="__codelineno-11-1" href="#__codelineno-11-1"></a><span class="c1"># Default genetic programming</span>
-</span><span id="__span-11-2"><a id="__codelineno-11-2" name="__codelineno-11-2" href="#__codelineno-11-2"></a>sqa-cli<span class="w"> </span>genetic<span class="w"> </span>--ticker<span class="w"> </span>AAPL
+</span><span id="__span-11-2"><a id="__codelineno-11-2" name="__codelineno-11-2" href="#__codelineno-11-2"></a>sqa<span class="w"> </span>genetic<span class="w"> </span>--ticker<span class="w"> </span>AAPL
 </span><span id="__span-11-3"><a id="__codelineno-11-3" name="__codelineno-11-3" href="#__codelineno-11-3"></a>
 </span><span id="__span-11-4"><a id="__codelineno-11-4" name="__codelineno-11-4" href="#__codelineno-11-4"></a><span class="c1"># Custom population and generations</span>
-</span><span id="__span-11-5"><a id="__codelineno-11-5" name="__codelineno-11-5" href="#__codelineno-11-5"></a>sqa-cli<span class="w"> </span>genetic<span class="w"> </span>--ticker<span class="w"> </span>TSLA<span class="w"> </span>--population<span class="w"> </span><span class="m">30</span><span class="w"> </span>--generations<span class="w"> </span><span class="m">20</span>
+</span><span id="__span-11-5"><a id="__codelineno-11-5" name="__codelineno-11-5" href="#__codelineno-11-5"></a>sqa<span class="w"> </span>genetic<span class="w"> </span>--ticker<span class="w"> </span>TSLA<span class="w"> </span>--population<span class="w"> </span><span class="m">30</span><span class="w"> </span>--generations<span class="w"> </span><span class="m">20</span>
 </span><span id="__span-11-6"><a id="__codelineno-11-6" name="__codelineno-11-6" href="#__codelineno-11-6"></a>
 </span><span id="__span-11-7"><a id="__codelineno-11-7" name="__codelineno-11-7" href="#__codelineno-11-7"></a><span class="c1"># Adjust rates</span>
-</span><span id="__span-11-8"><a id="__codelineno-11-8" name="__codelineno-11-8" href="#__codelineno-11-8"></a>sqa-cli<span class="w"> </span>genetic<span class="w"> </span>--ticker<span class="w"> </span>MSFT<span class="w"> </span>--mutation-rate<span class="w"> </span><span class="m">0</span>.2<span class="w"> </span>--crossover-rate<span class="w"> </span><span class="m">0</span>.8
+</span><span id="__span-11-8"><a id="__codelineno-11-8" name="__codelineno-11-8" href="#__codelineno-11-8"></a>sqa<span class="w"> </span>genetic<span class="w"> </span>--ticker<span class="w"> </span>MSFT<span class="w"> </span>--mutation-rate<span class="w"> </span><span class="m">0</span>.2<span class="w"> </span>--crossover-rate<span class="w"> </span><span class="m">0</span>.8
 </span></code></pre></div>
 <h3 id="kbs">kbs<a class="headerlink" href="#kbs" title="Permanent link">&para;</a></h3>
 <p>Use knowledge-based strategy with RETE inference.</p>
-<div class="language-bash highlight"><pre><span></span><code><span id="__span-12-1"><a id="__codelineno-12-1" name="__codelineno-12-1" href="#__codelineno-12-1"></a>sqa-cli<span class="w"> </span>kbs<span class="w"> </span><span class="o">[</span>options<span class="o">]</span>
+<div class="language-bash highlight"><pre><span></span><code><span id="__span-12-1"><a id="__codelineno-12-1" name="__codelineno-12-1" href="#__codelineno-12-1"></a>sqa<span class="w"> </span>kbs<span class="w"> </span><span class="o">[</span>options<span class="o">]</span>
 </span></code></pre></div>
 <p><strong>Options:</strong></p>
 <table>
@@ -1969,17 +1969,17 @@
 </ul>
 <p><strong>Examples:</strong></p>
 <div class="language-bash highlight"><pre><span></span><code><span id="__span-13-1"><a id="__codelineno-13-1" name="__codelineno-13-1" href="#__codelineno-13-1"></a><span class="c1"># Run with default rules</span>
-</span><span id="__span-13-2"><a id="__codelineno-13-2" name="__codelineno-13-2" href="#__codelineno-13-2"></a>sqa-cli<span class="w"> </span>kbs<span class="w"> </span>--ticker<span class="w"> </span>AAPL<span class="w"> </span>--rules<span class="w"> </span>default
+</span><span id="__span-13-2"><a id="__codelineno-13-2" name="__codelineno-13-2" href="#__codelineno-13-2"></a>sqa<span class="w"> </span>kbs<span class="w"> </span>--ticker<span class="w"> </span>AAPL<span class="w"> </span>--rules<span class="w"> </span>default
 </span><span id="__span-13-3"><a id="__codelineno-13-3" name="__codelineno-13-3" href="#__codelineno-13-3"></a>
 </span><span id="__span-13-4"><a id="__codelineno-13-4" name="__codelineno-13-4" href="#__codelineno-13-4"></a><span class="c1"># Show rules and facts</span>
-</span><span id="__span-13-5"><a id="__codelineno-13-5" name="__codelineno-13-5" href="#__codelineno-13-5"></a>sqa-cli<span class="w"> </span>kbs<span class="w"> </span>--ticker<span class="w"> </span>AAPL<span class="w"> </span>--rules<span class="w"> </span>default<span class="w"> </span>--show-rules<span class="w"> </span>--show-facts
+</span><span id="__span-13-5"><a id="__codelineno-13-5" name="__codelineno-13-5" href="#__codelineno-13-5"></a>sqa<span class="w"> </span>kbs<span class="w"> </span>--ticker<span class="w"> </span>AAPL<span class="w"> </span>--rules<span class="w"> </span>default<span class="w"> </span>--show-rules<span class="w"> </span>--show-facts
 </span><span id="__span-13-6"><a id="__codelineno-13-6" name="__codelineno-13-6" href="#__codelineno-13-6"></a>
 </span><span id="__span-13-7"><a id="__codelineno-13-7" name="__codelineno-13-7" href="#__codelineno-13-7"></a><span class="c1"># Backtest the strategy</span>
-</span><span id="__span-13-8"><a id="__codelineno-13-8" name="__codelineno-13-8" href="#__codelineno-13-8"></a>sqa-cli<span class="w"> </span>kbs<span class="w"> </span>--ticker<span class="w"> </span>MSFT<span class="w"> </span>--rules<span class="w"> </span>default<span class="w"> </span>--backtest
+</span><span id="__span-13-8"><a id="__codelineno-13-8" name="__codelineno-13-8" href="#__codelineno-13-8"></a>sqa<span class="w"> </span>kbs<span class="w"> </span>--ticker<span class="w"> </span>MSFT<span class="w"> </span>--rules<span class="w"> </span>default<span class="w"> </span>--backtest
 </span></code></pre></div>
 <h3 id="stream">stream<a class="headerlink" href="#stream" title="Permanent link">&para;</a></h3>
 <p>Simulate real-time price streaming with strategy execution.</p>
-<div class="language-bash highlight"><pre><span></span><code><span id="__span-14-1"><a id="__codelineno-14-1" name="__codelineno-14-1" href="#__codelineno-14-1"></a>sqa-cli<span class="w"> </span>stream<span class="w"> </span><span class="o">[</span>options<span class="o">]</span>
+<div class="language-bash highlight"><pre><span></span><code><span id="__span-14-1"><a id="__codelineno-14-1" name="__codelineno-14-1" href="#__codelineno-14-1"></a>sqa<span class="w"> </span>stream<span class="w"> </span><span class="o">[</span>options<span class="o">]</span>
 </span></code></pre></div>
 <p><strong>Options:</strong></p>
 <table>
@@ -2015,17 +2015,17 @@
 </table>
 <p><strong>Examples:</strong></p>
 <div class="language-bash highlight"><pre><span></span><code><span id="__span-15-1"><a id="__codelineno-15-1" name="__codelineno-15-1" href="#__codelineno-15-1"></a><span class="c1"># Stream with RSI strategy</span>
-</span><span id="__span-15-2"><a id="__codelineno-15-2" name="__codelineno-15-2" href="#__codelineno-15-2"></a>sqa-cli<span class="w"> </span>stream<span class="w"> </span>--ticker<span class="w"> </span>AAPL<span class="w"> </span>--strategies<span class="w"> </span>RSI
+</span><span id="__span-15-2"><a id="__codelineno-15-2" name="__codelineno-15-2" href="#__codelineno-15-2"></a>sqa<span class="w"> </span>stream<span class="w"> </span>--ticker<span class="w"> </span>AAPL<span class="w"> </span>--strategies<span class="w"> </span>RSI
 </span><span id="__span-15-3"><a id="__codelineno-15-3" name="__codelineno-15-3" href="#__codelineno-15-3"></a>
 </span><span id="__span-15-4"><a id="__codelineno-15-4" name="__codelineno-15-4" href="#__codelineno-15-4"></a><span class="c1"># Multiple strategies</span>
-</span><span id="__span-15-5"><a id="__codelineno-15-5" name="__codelineno-15-5" href="#__codelineno-15-5"></a>sqa-cli<span class="w"> </span>stream<span class="w"> </span>--ticker<span class="w"> </span>TSLA<span class="w"> </span>--strategies<span class="w"> </span>RSI,MACD
+</span><span id="__span-15-5"><a id="__codelineno-15-5" name="__codelineno-15-5" href="#__codelineno-15-5"></a>sqa<span class="w"> </span>stream<span class="w"> </span>--ticker<span class="w"> </span>TSLA<span class="w"> </span>--strategies<span class="w"> </span>RSI,MACD
 </span><span id="__span-15-6"><a id="__codelineno-15-6" name="__codelineno-15-6" href="#__codelineno-15-6"></a>
 </span><span id="__span-15-7"><a id="__codelineno-15-7" name="__codelineno-15-7" href="#__codelineno-15-7"></a><span class="c1"># Custom window and updates</span>
-</span><span id="__span-15-8"><a id="__codelineno-15-8" name="__codelineno-15-8" href="#__codelineno-15-8"></a>sqa-cli<span class="w"> </span>stream<span class="w"> </span>--ticker<span class="w"> </span>MSFT<span class="w"> </span>--strategies<span class="w"> </span>RSI<span class="w"> </span>--window<span class="w"> </span><span class="m">150</span><span class="w"> </span>--updates<span class="w"> </span><span class="m">100</span>
+</span><span id="__span-15-8"><a id="__codelineno-15-8" name="__codelineno-15-8" href="#__codelineno-15-8"></a>sqa<span class="w"> </span>stream<span class="w"> </span>--ticker<span class="w"> </span>MSFT<span class="w"> </span>--strategies<span class="w"> </span>RSI<span class="w"> </span>--window<span class="w"> </span><span class="m">150</span><span class="w"> </span>--updates<span class="w"> </span><span class="m">100</span>
 </span></code></pre></div>
 <h3 id="optimize">optimize<a class="headerlink" href="#optimize" title="Permanent link">&para;</a></h3>
 <p>Optimize portfolio allocation across multiple stocks.</p>
-<div class="language-bash highlight"><pre><span></span><code><span id="__span-16-1"><a id="__codelineno-16-1" name="__codelineno-16-1" href="#__codelineno-16-1"></a>sqa-cli<span class="w"> </span>optimize<span class="w"> </span><span class="o">[</span>options<span class="o">]</span>
+<div class="language-bash highlight"><pre><span></span><code><span id="__span-16-1"><a id="__codelineno-16-1" name="__codelineno-16-1" href="#__codelineno-16-1"></a>sqa<span class="w"> </span>optimize<span class="w"> </span><span class="o">[</span>options<span class="o">]</span>
 </span></code></pre></div>
 <p><strong>Options:</strong></p>
 <table>
@@ -2068,13 +2068,13 @@
 </ul>
 <p><strong>Examples:</strong></p>
 <div class="language-bash highlight"><pre><span></span><code><span id="__span-17-1"><a id="__codelineno-17-1" name="__codelineno-17-1" href="#__codelineno-17-1"></a><span class="c1"># Optimize using Sharpe ratio</span>
-</span><span id="__span-17-2"><a id="__codelineno-17-2" name="__codelineno-17-2" href="#__codelineno-17-2"></a>sqa-cli<span class="w"> </span>optimize<span class="w"> </span>--tickers<span class="w"> </span>AAPL,MSFT,GOOGL
+</span><span id="__span-17-2"><a id="__codelineno-17-2" name="__codelineno-17-2" href="#__codelineno-17-2"></a>sqa<span class="w"> </span>optimize<span class="w"> </span>--tickers<span class="w"> </span>AAPL,MSFT,GOOGL
 </span><span id="__span-17-3"><a id="__codelineno-17-3" name="__codelineno-17-3" href="#__codelineno-17-3"></a>
 </span><span id="__span-17-4"><a id="__codelineno-17-4" name="__codelineno-17-4" href="#__codelineno-17-4"></a><span class="c1"># Use different method</span>
-</span><span id="__span-17-5"><a id="__codelineno-17-5" name="__codelineno-17-5" href="#__codelineno-17-5"></a>sqa-cli<span class="w"> </span>optimize<span class="w"> </span>--tickers<span class="w"> </span>AAPL,MSFT,GOOGL,TSLA<span class="w"> </span>--method<span class="w"> </span>variance
+</span><span id="__span-17-5"><a id="__codelineno-17-5" name="__codelineno-17-5" href="#__codelineno-17-5"></a>sqa<span class="w"> </span>optimize<span class="w"> </span>--tickers<span class="w"> </span>AAPL,MSFT,GOOGL,TSLA<span class="w"> </span>--method<span class="w"> </span>variance
 </span><span id="__span-17-6"><a id="__codelineno-17-6" name="__codelineno-17-6" href="#__codelineno-17-6"></a>
 </span><span id="__span-17-7"><a id="__codelineno-17-7" name="__codelineno-17-7" href="#__codelineno-17-7"></a><span class="c1"># Show risk metrics</span>
-</span><span id="__span-17-8"><a id="__codelineno-17-8" name="__codelineno-17-8" href="#__codelineno-17-8"></a>sqa-cli<span class="w"> </span>optimize<span class="w"> </span>--tickers<span class="w"> </span>AAPL,MSFT,GOOGL<span class="w"> </span>--risk-metrics
+</span><span id="__span-17-8"><a id="__codelineno-17-8" name="__codelineno-17-8" href="#__codelineno-17-8"></a>sqa<span class="w"> </span>optimize<span class="w"> </span>--tickers<span class="w"> </span>AAPL,MSFT,GOOGL<span class="w"> </span>--risk-metrics
 </span></code></pre></div>
 <h2 id="exit-codes">Exit Codes<a class="headerlink" href="#exit-codes" title="Permanent link">&para;</a></h2>
 <table>
@@ -2189,10 +2189,10 @@
     
       
       
-      <script id="__config" type="application/json">{"annotate": null, "base": "..", "features": ["navigation.instant", "navigation.tracking", "navigation.tabs", "navigation.tabs.sticky", "navigation.sections", "navigation.path", "navigation.indexes", "navigation.top", "toc.follow", "search.suggest", "search.highlight", "search.share", "header.autohide", "content.code.copy", "content.code.annotate", "content.tabs.link", "content.tooltips", "content.action.edit", "content.action.view"], "search": "../assets/javascripts/workers/search.2c215733.min.js", "tags": null, "translations": {"clipboard.copied": "Copied to clipboard", "clipboard.copy": "Copy to clipboard", "search.result.more.one": "1 more on this page", "search.result.more.other": "# more on this page", "search.result.none": "No matching documents", "search.result.one": "1 matching document", "search.result.other": "# matching documents", "search.result.placeholder": "Type to start searching", "search.result.term.missing": "Missing", "select.version": "Select version"}, "version": null}</script>
+      <script id="__config" type="application/json">{"annotate": null, "base": "..", "features": ["navigation.instant", "navigation.tracking", "navigation.tabs", "navigation.tabs.sticky", "navigation.sections", "navigation.path", "navigation.indexes", "navigation.top", "toc.follow", "search.suggest", "search.highlight", "search.share", "header.autohide", "content.code.copy", "content.code.annotate", "content.tabs.link", "content.tooltips", "content.action.edit", "content.action.view"], "search": "../assets/javascripts/workers/search.a7633da7.min.js", "tags": null, "translations": {"clipboard.copied": "Copied to clipboard", "clipboard.copy": "Copy to clipboard", "search.result.more.one": "1 more on this page", "search.result.more.other": "# more on this page", "search.result.none": "No matching documents", "search.result.one": "1 matching document", "search.result.other": "# matching documents", "search.result.placeholder": "Type to start searching", "search.result.term.missing": "Missing", "select.version": "Select version"}, "version": null}</script>
     
     
-      <script src="../assets/javascripts/bundle.79ae519e.min.js"></script>
+      <script src="../assets/javascripts/bundle.a5f9d56c.min.js"></script>
       
         <script src="../assets/js/mathjax.js"></script>
       

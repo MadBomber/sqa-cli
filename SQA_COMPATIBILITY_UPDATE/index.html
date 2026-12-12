@@ -21,7 +21,7 @@
       
       
       <link rel="icon" href="../assets/images/favicon.png">
-      <meta name="generator" content="mkdocs-1.6.1, mkdocs-material-9.7.6">
+      <meta name="generator" content="mkdocs-1.6.1, mkdocs-material-9.8.2">
     
     
       
@@ -29,10 +29,10 @@
       
     
     
-      <link rel="stylesheet" href="../assets/stylesheets/main.484c7ddc.min.css">
+      <link rel="stylesheet" href="../assets/stylesheets/main.57a0d79d.min.css">
       
         
-        <link rel="stylesheet" href="../assets/stylesheets/palette.ab4e12ef.min.css">
+        <link rel="stylesheet" href="../assets/stylesheets/palette.fb2fffe2.min.css">
       
       
 
@@ -1429,7 +1429,7 @@
 <h2 id="current-state-analysis">Current State Analysis<a class="headerlink" href="#current-state-analysis" title="Permanent link">&para;</a></h2>
 <h3 id="how-sqa-cli-loads-sqa">How sqa-cli Loads SQA<a class="headerlink" href="#how-sqa-cli-loads-sqa" title="Permanent link">&para;</a></h3>
 <p><strong>File:</strong> <code>lib/sqa-cli.rb</code> (Line 4)
-<div class="language-ruby highlight"><pre><span></span><code><span id="__span-0-1"><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="nb">require</span><span class="w"> </span><span class="s1">&#39;sqa&#39;</span>
+<div class="language-ruby highlight"><pre><span></span><code><span id="__span-0-1"><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="nb">require</span><span class="w"> </span><span class="s1">'sqa'</span>
 </span><span id="__span-0-2"><a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a><span class="c1"># No SQA.init call - relies on auto-initialization</span>
 </span></code></pre></div></p>
 <h3 id="explicit-init-found-partial">Explicit Init Found (Partial)<a class="headerlink" href="#explicit-init-found-partial" title="Permanent link">&para;</a></h3>
@@ -1444,15 +1444,15 @@
 <div class="language-ruby highlight"><pre><span></span><code><span id="__span-2-1"><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a><span class="c1"># frozen_string_literal: true</span>
 </span><span id="__span-2-2"><a id="__codelineno-2-2" name="__codelineno-2-2" href="#__codelineno-2-2"></a>
 </span><span id="__span-2-3"><a id="__codelineno-2-3" name="__codelineno-2-3" href="#__codelineno-2-3"></a><span class="c1"># Load the SQA gem first (the actual financial analysis library)</span>
-</span><span id="__span-2-4"><a id="__codelineno-2-4" name="__codelineno-2-4" href="#__codelineno-2-4"></a><span class="nb">require</span><span class="w"> </span><span class="s1">&#39;sqa&#39;</span>
+</span><span id="__span-2-4"><a id="__codelineno-2-4" name="__codelineno-2-4" href="#__codelineno-2-4"></a><span class="nb">require</span><span class="w"> </span><span class="s1">'sqa'</span>
 </span><span id="__span-2-5"><a id="__codelineno-2-5" name="__codelineno-2-5" href="#__codelineno-2-5"></a>
 </span><span id="__span-2-6"><a id="__codelineno-2-6" name="__codelineno-2-6" href="#__codelineno-2-6"></a><span class="c1"># Initialize SQA explicitly (required for SQA v1.0+)</span>
 </span><span id="__span-2-7"><a id="__codelineno-2-7" name="__codelineno-2-7" href="#__codelineno-2-7"></a><span class="no">SQA</span><span class="o">.</span><span class="n">init</span>
 </span><span id="__span-2-8"><a id="__codelineno-2-8" name="__codelineno-2-8" href="#__codelineno-2-8"></a>
 </span><span id="__span-2-9"><a id="__codelineno-2-9" name="__codelineno-2-9" href="#__codelineno-2-9"></a><span class="c1"># Then load CLI components</span>
-</span><span id="__span-2-10"><a id="__codelineno-2-10" name="__codelineno-2-10" href="#__codelineno-2-10"></a><span class="n">require_relative</span><span class="w"> </span><span class="s2">&quot;sqa/cli/version&quot;</span>
-</span><span id="__span-2-11"><a id="__codelineno-2-11" name="__codelineno-2-11" href="#__codelineno-2-11"></a><span class="n">require_relative</span><span class="w"> </span><span class="s2">&quot;sqa/cli/dispatcher&quot;</span>
-</span><span id="__span-2-12"><a id="__codelineno-2-12" name="__codelineno-2-12" href="#__codelineno-2-12"></a><span class="n">require_relative</span><span class="w"> </span><span class="s2">&quot;sqa/cli/commands/base&quot;</span>
+</span><span id="__span-2-10"><a id="__codelineno-2-10" name="__codelineno-2-10" href="#__codelineno-2-10"></a><span class="n">require_relative</span><span class="w"> </span><span class="s2">"sqa/cli/version"</span>
+</span><span id="__span-2-11"><a id="__codelineno-2-11" name="__codelineno-2-11" href="#__codelineno-2-11"></a><span class="n">require_relative</span><span class="w"> </span><span class="s2">"sqa/cli/dispatcher"</span>
+</span><span id="__span-2-12"><a id="__codelineno-2-12" name="__codelineno-2-12" href="#__codelineno-2-12"></a><span class="n">require_relative</span><span class="w"> </span><span class="s2">"sqa/cli/commands/base"</span>
 </span><span id="__span-2-13"><a id="__codelineno-2-13" name="__codelineno-2-13" href="#__codelineno-2-13"></a>
 </span><span id="__span-2-14"><a id="__codelineno-2-14" name="__codelineno-2-14" href="#__codelineno-2-14"></a><span class="k">module</span><span class="w"> </span><span class="nn">SQA</span>
 </span><span id="__span-2-15"><a id="__codelineno-2-15" name="__codelineno-2-15" href="#__codelineno-2-15"></a><span class="w">  </span><span class="k">module</span><span class="w"> </span><span class="nn">CLI</span>
@@ -1466,7 +1466,7 @@
 <h3 id="task-2-remove-redundant-init-in-optimizerb-optional">Task 2: Remove Redundant Init in optimize.rb (Optional)<a class="headerlink" href="#task-2-remove-redundant-init-in-optimizerb-optional" title="Permanent link">&para;</a></h3>
 <p><strong>File:</strong> <code>lib/sqa/cli/commands/optimize.rb</code> (Lines 72-73)</p>
 <div class="language-ruby highlight"><pre><span></span><code><span id="__span-3-1"><a id="__codelineno-3-1" name="__codelineno-3-1" href="#__codelineno-3-1"></a><span class="c1"># FROM:</span>
-</span><span id="__span-3-2"><a id="__codelineno-3-2" name="__codelineno-3-2" href="#__codelineno-3-2"></a><span class="nb">require</span><span class="w"> </span><span class="s1">&#39;sqa&#39;</span><span class="w"> </span><span class="k">unless</span><span class="w"> </span><span class="n">defined?</span><span class="p">(</span><span class="no">SQA</span><span class="p">)</span>
+</span><span id="__span-3-2"><a id="__codelineno-3-2" name="__codelineno-3-2" href="#__codelineno-3-2"></a><span class="nb">require</span><span class="w"> </span><span class="s1">'sqa'</span><span class="w"> </span><span class="k">unless</span><span class="w"> </span><span class="n">defined?</span><span class="p">(</span><span class="no">SQA</span><span class="p">)</span>
 </span><span id="__span-3-3"><a id="__codelineno-3-3" name="__codelineno-3-3" href="#__codelineno-3-3"></a><span class="no">SQA</span><span class="o">.</span><span class="n">init</span><span class="w"> </span><span class="k">unless</span><span class="w"> </span><span class="n">defined?</span><span class="p">(</span><span class="no">SQA</span><span class="o">::</span><span class="no">Stock</span><span class="p">)</span>
 </span><span id="__span-3-4"><a id="__codelineno-3-4" name="__codelineno-3-4" href="#__codelineno-3-4"></a>
 </span><span id="__span-3-5"><a id="__codelineno-3-5" name="__codelineno-3-5" href="#__codelineno-3-5"></a><span class="c1"># TO:</span>
@@ -1477,10 +1477,10 @@
 <h3 id="task-3-update-gemspec-dependency-when-sqa-v10-releases">Task 3: Update Gemspec Dependency (When SQA v1.0 Releases)<a class="headerlink" href="#task-3-update-gemspec-dependency-when-sqa-v10-releases" title="Permanent link">&para;</a></h3>
 <p><strong>File:</strong> <code>sqa-cli.gemspec</code> (Line 40)</p>
 <div class="language-ruby highlight"><pre><span></span><code><span id="__span-4-1"><a id="__codelineno-4-1" name="__codelineno-4-1" href="#__codelineno-4-1"></a><span class="c1"># Current:</span>
-</span><span id="__span-4-2"><a id="__codelineno-4-2" name="__codelineno-4-2" href="#__codelineno-4-2"></a><span class="n">spec</span><span class="o">.</span><span class="n">add_dependency</span><span class="w"> </span><span class="s2">&quot;sqa&quot;</span><span class="p">,</span><span class="w"> </span><span class="s2">&quot;~&gt; 0.0.33&quot;</span>
+</span><span id="__span-4-2"><a id="__codelineno-4-2" name="__codelineno-4-2" href="#__codelineno-4-2"></a><span class="n">spec</span><span class="o">.</span><span class="n">add_dependency</span><span class="w"> </span><span class="s2">"sqa"</span><span class="p">,</span><span class="w"> </span><span class="s2">"~&gt; 0.0.33"</span>
 </span><span id="__span-4-3"><a id="__codelineno-4-3" name="__codelineno-4-3" href="#__codelineno-4-3"></a>
 </span><span id="__span-4-4"><a id="__codelineno-4-4" name="__codelineno-4-4" href="#__codelineno-4-4"></a><span class="c1"># After SQA v1.0 releases:</span>
-</span><span id="__span-4-5"><a id="__codelineno-4-5" name="__codelineno-4-5" href="#__codelineno-4-5"></a><span class="n">spec</span><span class="o">.</span><span class="n">add_dependency</span><span class="w"> </span><span class="s2">&quot;sqa&quot;</span><span class="p">,</span><span class="w"> </span><span class="s2">&quot;&gt;= 0.0.34&quot;</span><span class="p">,</span><span class="w"> </span><span class="s2">&quot;&lt; 2.0&quot;</span>
+</span><span id="__span-4-5"><a id="__codelineno-4-5" name="__codelineno-4-5" href="#__codelineno-4-5"></a><span class="n">spec</span><span class="o">.</span><span class="n">add_dependency</span><span class="w"> </span><span class="s2">"sqa"</span><span class="p">,</span><span class="w"> </span><span class="s2">"&gt;= 0.0.34"</span><span class="p">,</span><span class="w"> </span><span class="s2">"&lt; 2.0"</span>
 </span></code></pre></div>
 <hr />
 <h2 id="testing">Testing<a class="headerlink" href="#testing" title="Permanent link">&para;</a></h2>
@@ -1493,9 +1493,9 @@
 </span><span id="__span-6-2"><a id="__codelineno-6-2" name="__codelineno-6-2" href="#__codelineno-6-2"></a>bundle<span class="w"> </span><span class="nb">exec</span><span class="w"> </span>rake<span class="w"> </span><span class="nb">test</span>
 </span><span id="__span-6-3"><a id="__codelineno-6-3" name="__codelineno-6-3" href="#__codelineno-6-3"></a>
 </span><span id="__span-6-4"><a id="__codelineno-6-4" name="__codelineno-6-4" href="#__codelineno-6-4"></a><span class="c1"># Manual smoke test</span>
-</span><span id="__span-6-5"><a id="__codelineno-6-5" name="__codelineno-6-5" href="#__codelineno-6-5"></a>bundle<span class="w"> </span><span class="nb">exec</span><span class="w"> </span>sqa-cli<span class="w"> </span>show<span class="w"> </span>-t<span class="w"> </span>AAPL
-</span><span id="__span-6-6"><a id="__codelineno-6-6" name="__codelineno-6-6" href="#__codelineno-6-6"></a>bundle<span class="w"> </span><span class="nb">exec</span><span class="w"> </span>sqa-cli<span class="w"> </span>backtest<span class="w"> </span>-t<span class="w"> </span>AAPL<span class="w"> </span>-s<span class="w"> </span>RSI
-</span><span id="__span-6-7"><a id="__codelineno-6-7" name="__codelineno-6-7" href="#__codelineno-6-7"></a>bundle<span class="w"> </span><span class="nb">exec</span><span class="w"> </span>sqa-cli<span class="w"> </span>analyze<span class="w"> </span>-t<span class="w"> </span>AAPL
+</span><span id="__span-6-5"><a id="__codelineno-6-5" name="__codelineno-6-5" href="#__codelineno-6-5"></a>bundle<span class="w"> </span><span class="nb">exec</span><span class="w"> </span>sqa<span class="w"> </span>show<span class="w"> </span>-t<span class="w"> </span>AAPL
+</span><span id="__span-6-6"><a id="__codelineno-6-6" name="__codelineno-6-6" href="#__codelineno-6-6"></a>bundle<span class="w"> </span><span class="nb">exec</span><span class="w"> </span>sqa<span class="w"> </span>backtest<span class="w"> </span>-t<span class="w"> </span>AAPL<span class="w"> </span>-s<span class="w"> </span>RSI
+</span><span id="__span-6-7"><a id="__codelineno-6-7" name="__codelineno-6-7" href="#__codelineno-6-7"></a>bundle<span class="w"> </span><span class="nb">exec</span><span class="w"> </span>sqa<span class="w"> </span>analyze<span class="w"> </span>-t<span class="w"> </span>AAPL
 </span></code></pre></div>
 <h3 id="with-updated-sqa-integration-test">With Updated SQA (Integration Test)<a class="headerlink" href="#with-updated-sqa-integration-test" title="Permanent link">&para;</a></h3>
 <div class="language-bash highlight"><pre><span></span><code><span id="__span-7-1"><a id="__codelineno-7-1" name="__codelineno-7-1" href="#__codelineno-7-1"></a><span class="c1"># Point to local SQA gem</span>
@@ -1504,7 +1504,7 @@
 </span><span id="__span-7-4"><a id="__codelineno-7-4" name="__codelineno-7-4" href="#__codelineno-7-4"></a>
 </span><span id="__span-7-5"><a id="__codelineno-7-5" name="__codelineno-7-5" href="#__codelineno-7-5"></a><span class="c1"># Test sqa-cli with updated SQA</span>
 </span><span id="__span-7-6"><a id="__codelineno-7-6" name="__codelineno-7-6" href="#__codelineno-7-6"></a><span class="nb">cd</span><span class="w"> </span>/path/to/sqa-cli
-</span><span id="__span-7-7"><a id="__codelineno-7-7" name="__codelineno-7-7" href="#__codelineno-7-7"></a>bundle<span class="w"> </span><span class="nb">exec</span><span class="w"> </span>sqa-cli<span class="w"> </span>show<span class="w"> </span>-t<span class="w"> </span>AAPL
+</span><span id="__span-7-7"><a id="__codelineno-7-7" name="__codelineno-7-7" href="#__codelineno-7-7"></a>bundle<span class="w"> </span><span class="nb">exec</span><span class="w"> </span>sqa<span class="w"> </span>show<span class="w"> </span>-t<span class="w"> </span>AAPL
 </span></code></pre></div>
 <hr />
 <h2 id="timeline">Timeline<a class="headerlink" href="#timeline" title="Permanent link">&para;</a></h2>
@@ -1598,7 +1598,7 @@
 </span><span id="__span-8-4"><a id="__codelineno-8-4" name="__codelineno-8-4" href="#__codelineno-8-4"></a>This change adds explicit SQA.init call to ensure sqa-cli continues
 </span><span id="__span-8-5"><a id="__codelineno-8-5" name="__codelineno-8-5" href="#__codelineno-8-5"></a>to work with future SQA versions.
 </span><span id="__span-8-6"><a id="__codelineno-8-6" name="__codelineno-8-6" href="#__codelineno-8-6"></a>
-</span><span id="__span-8-7"><a id="__codelineno-8-7" name="__codelineno-8-7" href="#__codelineno-8-7"></a>- Add SQA.init in lib/sqa-cli.rb after require &#39;sqa&#39;
+</span><span id="__span-8-7"><a id="__codelineno-8-7" name="__codelineno-8-7" href="#__codelineno-8-7"></a>- Add SQA.init in lib/sqa-cli.rb after require 'sqa'
 </span><span id="__span-8-8"><a id="__codelineno-8-8" name="__codelineno-8-8" href="#__codelineno-8-8"></a>- Remove redundant init check in optimize.rb (optional)
 </span><span id="__span-8-9"><a id="__codelineno-8-9" name="__codelineno-8-9" href="#__codelineno-8-9"></a>
 </span><span id="__span-8-10"><a id="__codelineno-8-10" name="__codelineno-8-10" href="#__codelineno-8-10"></a>Refs: SQA IMPROVEMENT_PLAN.md Task 3.1
@@ -1693,10 +1693,10 @@
     
       
       
-      <script id="__config" type="application/json">{"annotate": null, "base": "..", "features": ["navigation.instant", "navigation.tracking", "navigation.tabs", "navigation.tabs.sticky", "navigation.sections", "navigation.path", "navigation.indexes", "navigation.top", "toc.follow", "search.suggest", "search.highlight", "search.share", "header.autohide", "content.code.copy", "content.code.annotate", "content.tabs.link", "content.tooltips", "content.action.edit", "content.action.view"], "search": "../assets/javascripts/workers/search.2c215733.min.js", "tags": null, "translations": {"clipboard.copied": "Copied to clipboard", "clipboard.copy": "Copy to clipboard", "search.result.more.one": "1 more on this page", "search.result.more.other": "# more on this page", "search.result.none": "No matching documents", "search.result.one": "1 matching document", "search.result.other": "# matching documents", "search.result.placeholder": "Type to start searching", "search.result.term.missing": "Missing", "select.version": "Select version"}, "version": null}</script>
+      <script id="__config" type="application/json">{"annotate": null, "base": "..", "features": ["navigation.instant", "navigation.tracking", "navigation.tabs", "navigation.tabs.sticky", "navigation.sections", "navigation.path", "navigation.indexes", "navigation.top", "toc.follow", "search.suggest", "search.highlight", "search.share", "header.autohide", "content.code.copy", "content.code.annotate", "content.tabs.link", "content.tooltips", "content.action.edit", "content.action.view"], "search": "../assets/javascripts/workers/search.a7633da7.min.js", "tags": null, "translations": {"clipboard.copied": "Copied to clipboard", "clipboard.copy": "Copy to clipboard", "search.result.more.one": "1 more on this page", "search.result.more.other": "# more on this page", "search.result.none": "No matching documents", "search.result.one": "1 matching document", "search.result.other": "# matching documents", "search.result.placeholder": "Type to start searching", "search.result.term.missing": "Missing", "select.version": "Select version"}, "version": null}</script>
     
     
-      <script src="../assets/javascripts/bundle.79ae519e.min.js"></script>
+      <script src="../assets/javascripts/bundle.a5f9d56c.min.js"></script>
       
         <script src="../assets/js/mathjax.js"></script>
       

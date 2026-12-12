@@ -25,7 +25,7 @@
       
       
       <link rel="icon" href="../../assets/images/favicon.png">
-      <meta name="generator" content="mkdocs-1.6.1, mkdocs-material-9.7.6">
+      <meta name="generator" content="mkdocs-1.6.1, mkdocs-material-9.8.2">
     
     
       
@@ -33,10 +33,10 @@
       
     
     
-      <link rel="stylesheet" href="../../assets/stylesheets/main.484c7ddc.min.css">
+      <link rel="stylesheet" href="../../assets/stylesheets/main.57a0d79d.min.css">
       
         
-        <link rel="stylesheet" href="../../assets/stylesheets/palette.ab4e12ef.min.css">
+        <link rel="stylesheet" href="../../assets/stylesheets/palette.fb2fffe2.min.css">
       
       
 
@@ -2035,7 +2035,7 @@
 <h1 id="analyze-command">Analyze Command<a class="headerlink" href="#analyze-command" title="Permanent link">&para;</a></h1>
 <p>The <code>analyze</code> command runs various analysis methods on stock data to identify trading opportunities, market conditions, and seasonal patterns.</p>
 <h2 id="synopsis">Synopsis<a class="headerlink" href="#synopsis" title="Permanent link">&para;</a></h2>
-<div class="language-bash highlight"><pre><span></span><code><span id="__span-0-1"><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a>sqa-cli<span class="w"> </span>analyze<span class="w"> </span><span class="o">[</span>OPTIONS<span class="o">]</span>
+<div class="language-bash highlight"><pre><span></span><code><span id="__span-0-1"><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a>sqa<span class="w"> </span>analyze<span class="w"> </span><span class="o">[</span>OPTIONS<span class="o">]</span>
 </span></code></pre></div>
 <h2 id="description">Description<a class="headerlink" href="#description" title="Permanent link">&para;</a></h2>
 <p>The analyze command provides three powerful analysis methods:</p>
@@ -2155,34 +2155,34 @@
 </span></code></pre></div></p>
 <h2 id="examples">Examples<a class="headerlink" href="#examples" title="Permanent link">&para;</a></h2>
 <h3 id="run-all-analyses">Run All Analyses<a class="headerlink" href="#run-all-analyses" title="Permanent link">&para;</a></h3>
-<div class="language-bash highlight"><pre><span></span><code><span id="__span-4-1"><a id="__codelineno-4-1" name="__codelineno-4-1" href="#__codelineno-4-1"></a>sqa-cli<span class="w"> </span>analyze<span class="w"> </span>--ticker<span class="w"> </span>AAPL<span class="w"> </span>--methods<span class="w"> </span>all
+<div class="language-bash highlight"><pre><span></span><code><span id="__span-4-1"><a id="__codelineno-4-1" name="__codelineno-4-1" href="#__codelineno-4-1"></a>sqa<span class="w"> </span>analyze<span class="w"> </span>--ticker<span class="w"> </span>AAPL<span class="w"> </span>--methods<span class="w"> </span>all
 </span></code></pre></div>
 <p>Runs FPOP, regime detection, and seasonal analysis on AAPL.</p>
 <h3 id="run-specific-methods">Run Specific Methods<a class="headerlink" href="#run-specific-methods" title="Permanent link">&para;</a></h3>
-<div class="language-bash highlight"><pre><span></span><code><span id="__span-5-1"><a id="__codelineno-5-1" name="__codelineno-5-1" href="#__codelineno-5-1"></a>sqa-cli<span class="w"> </span>analyze<span class="w"> </span>--ticker<span class="w"> </span>MSFT<span class="w"> </span>--methods<span class="w"> </span>fpop,regime
+<div class="language-bash highlight"><pre><span></span><code><span id="__span-5-1"><a id="__codelineno-5-1" name="__codelineno-5-1" href="#__codelineno-5-1"></a>sqa<span class="w"> </span>analyze<span class="w"> </span>--ticker<span class="w"> </span>MSFT<span class="w"> </span>--methods<span class="w"> </span>fpop,regime
 </span></code></pre></div>
 <p>Runs only FPOP and regime detection on MSFT.</p>
 <h3 id="single-method-analysis">Single Method Analysis<a class="headerlink" href="#single-method-analysis" title="Permanent link">&para;</a></h3>
-<div class="language-bash highlight"><pre><span></span><code><span id="__span-6-1"><a id="__codelineno-6-1" name="__codelineno-6-1" href="#__codelineno-6-1"></a>sqa-cli<span class="w"> </span>analyze<span class="w"> </span>--ticker<span class="w"> </span>GOOGL<span class="w"> </span>--methods<span class="w"> </span>seasonal
+<div class="language-bash highlight"><pre><span></span><code><span id="__span-6-1"><a id="__codelineno-6-1" name="__codelineno-6-1" href="#__codelineno-6-1"></a>sqa<span class="w"> </span>analyze<span class="w"> </span>--ticker<span class="w"> </span>GOOGL<span class="w"> </span>--methods<span class="w"> </span>seasonal
 </span></code></pre></div>
 <p>Runs only seasonal analysis on GOOGL.</p>
 <h3 id="custom-fpop-periods">Custom FPOP Periods<a class="headerlink" href="#custom-fpop-periods" title="Permanent link">&para;</a></h3>
-<div class="language-bash highlight"><pre><span></span><code><span id="__span-7-1"><a id="__codelineno-7-1" name="__codelineno-7-1" href="#__codelineno-7-1"></a>sqa-cli<span class="w"> </span>analyze<span class="w"> </span>--ticker<span class="w"> </span>TSLA<span class="w"> </span>--methods<span class="w"> </span>fpop<span class="w"> </span>--fpop-periods<span class="w"> </span><span class="m">15</span>
+<div class="language-bash highlight"><pre><span></span><code><span id="__span-7-1"><a id="__codelineno-7-1" name="__codelineno-7-1" href="#__codelineno-7-1"></a>sqa<span class="w"> </span>analyze<span class="w"> </span>--ticker<span class="w"> </span>TSLA<span class="w"> </span>--methods<span class="w"> </span>fpop<span class="w"> </span>--fpop-periods<span class="w"> </span><span class="m">15</span>
 </span></code></pre></div>
 <p>Uses 15-day periods instead of default 10 days for FPOP analysis.</p>
 <h3 id="custom-regime-window">Custom Regime Window<a class="headerlink" href="#custom-regime-window" title="Permanent link">&para;</a></h3>
-<div class="language-bash highlight"><pre><span></span><code><span id="__span-8-1"><a id="__codelineno-8-1" name="__codelineno-8-1" href="#__codelineno-8-1"></a>sqa-cli<span class="w"> </span>analyze<span class="w"> </span>--ticker<span class="w"> </span>AAPL<span class="w"> </span>--methods<span class="w"> </span>regime<span class="w"> </span>--regime-window<span class="w"> </span><span class="m">90</span>
+<div class="language-bash highlight"><pre><span></span><code><span id="__span-8-1"><a id="__codelineno-8-1" name="__codelineno-8-1" href="#__codelineno-8-1"></a>sqa<span class="w"> </span>analyze<span class="w"> </span>--ticker<span class="w"> </span>AAPL<span class="w"> </span>--methods<span class="w"> </span>regime<span class="w"> </span>--regime-window<span class="w"> </span><span class="m">90</span>
 </span></code></pre></div>
 <p>Uses 90-day moving window for regime detection (default is 60).</p>
 <h3 id="verbose-output">Verbose Output<a class="headerlink" href="#verbose-output" title="Permanent link">&para;</a></h3>
-<div class="language-bash highlight"><pre><span></span><code><span id="__span-9-1"><a id="__codelineno-9-1" name="__codelineno-9-1" href="#__codelineno-9-1"></a>sqa-cli<span class="w"> </span>analyze<span class="w"> </span>--ticker<span class="w"> </span>AAPL<span class="w"> </span>--methods<span class="w"> </span>all<span class="w"> </span>--verbose
+<div class="language-bash highlight"><pre><span></span><code><span id="__span-9-1"><a id="__codelineno-9-1" name="__codelineno-9-1" href="#__codelineno-9-1"></a>sqa<span class="w"> </span>analyze<span class="w"> </span>--ticker<span class="w"> </span>AAPL<span class="w"> </span>--methods<span class="w"> </span>all<span class="w"> </span>--verbose
 </span></code></pre></div>
 <p>Shows detailed processing information and intermediate results.</p>
 <h2 id="common-workflows">Common Workflows<a class="headerlink" href="#common-workflows" title="Permanent link">&para;</a></h2>
 <h3 id="initial-stock-evaluation">Initial Stock Evaluation<a class="headerlink" href="#initial-stock-evaluation" title="Permanent link">&para;</a></h3>
 <p>When first evaluating a stock:</p>
 <div class="language-bash highlight"><pre><span></span><code><span id="__span-10-1"><a id="__codelineno-10-1" name="__codelineno-10-1" href="#__codelineno-10-1"></a><span class="c1"># Get comprehensive analysis</span>
-</span><span id="__span-10-2"><a id="__codelineno-10-2" name="__codelineno-10-2" href="#__codelineno-10-2"></a>sqa-cli<span class="w"> </span>analyze<span class="w"> </span>--ticker<span class="w"> </span>AAPL<span class="w"> </span>--methods<span class="w"> </span>all<span class="w"> </span>--verbose
+</span><span id="__span-10-2"><a id="__codelineno-10-2" name="__codelineno-10-2" href="#__codelineno-10-2"></a>sqa<span class="w"> </span>analyze<span class="w"> </span>--ticker<span class="w"> </span>AAPL<span class="w"> </span>--methods<span class="w"> </span>all<span class="w"> </span>--verbose
 </span><span id="__span-10-3"><a id="__codelineno-10-3" name="__codelineno-10-3" href="#__codelineno-10-3"></a>
 </span><span id="__span-10-4"><a id="__codelineno-10-4" name="__codelineno-10-4" href="#__codelineno-10-4"></a><span class="c1"># Review all three perspectives:</span>
 </span><span id="__span-10-5"><a id="__codelineno-10-5" name="__codelineno-10-5" href="#__codelineno-10-5"></a><span class="c1"># 1. FPOP for entry/exit points</span>
@@ -2192,18 +2192,18 @@
 <h3 id="strategy-development">Strategy Development<a class="headerlink" href="#strategy-development" title="Permanent link">&para;</a></h3>
 <p>When developing a trading strategy:</p>
 <div class="language-bash highlight"><pre><span></span><code><span id="__span-11-1"><a id="__codelineno-11-1" name="__codelineno-11-1" href="#__codelineno-11-1"></a><span class="c1"># Identify inflection points</span>
-</span><span id="__span-11-2"><a id="__codelineno-11-2" name="__codelineno-11-2" href="#__codelineno-11-2"></a>sqa-cli<span class="w"> </span>analyze<span class="w"> </span>--ticker<span class="w"> </span>AAPL<span class="w"> </span>--methods<span class="w"> </span>fpop<span class="w"> </span>--fpop-periods<span class="w"> </span><span class="m">10</span>
+</span><span id="__span-11-2"><a id="__codelineno-11-2" name="__codelineno-11-2" href="#__codelineno-11-2"></a>sqa<span class="w"> </span>analyze<span class="w"> </span>--ticker<span class="w"> </span>AAPL<span class="w"> </span>--methods<span class="w"> </span>fpop<span class="w"> </span>--fpop-periods<span class="w"> </span><span class="m">10</span>
 </span><span id="__span-11-3"><a id="__codelineno-11-3" name="__codelineno-11-3" href="#__codelineno-11-3"></a>
 </span><span id="__span-11-4"><a id="__codelineno-11-4" name="__codelineno-11-4" href="#__codelineno-11-4"></a><span class="c1"># Then use pattern discovery to find rules</span>
-</span><span id="__span-11-5"><a id="__codelineno-11-5" name="__codelineno-11-5" href="#__codelineno-11-5"></a>sqa-cli<span class="w"> </span>pattern<span class="w"> </span>--ticker<span class="w"> </span>AAPL<span class="w"> </span>--min-gain<span class="w"> </span><span class="m">10</span>
+</span><span id="__span-11-5"><a id="__codelineno-11-5" name="__codelineno-11-5" href="#__codelineno-11-5"></a>sqa<span class="w"> </span>pattern<span class="w"> </span>--ticker<span class="w"> </span>AAPL<span class="w"> </span>--min-gain<span class="w"> </span><span class="m">10</span>
 </span></code></pre></div>
 <h3 id="market-timing">Market Timing<a class="headerlink" href="#market-timing" title="Permanent link">&para;</a></h3>
 <p>For timing entries:</p>
 <div class="language-bash highlight"><pre><span></span><code><span id="__span-12-1"><a id="__codelineno-12-1" name="__codelineno-12-1" href="#__codelineno-12-1"></a><span class="c1"># Check current regime</span>
-</span><span id="__span-12-2"><a id="__codelineno-12-2" name="__codelineno-12-2" href="#__codelineno-12-2"></a>sqa-cli<span class="w"> </span>analyze<span class="w"> </span>--ticker<span class="w"> </span>AAPL<span class="w"> </span>--methods<span class="w"> </span>regime
+</span><span id="__span-12-2"><a id="__codelineno-12-2" name="__codelineno-12-2" href="#__codelineno-12-2"></a>sqa<span class="w"> </span>analyze<span class="w"> </span>--ticker<span class="w"> </span>AAPL<span class="w"> </span>--methods<span class="w"> </span>regime
 </span><span id="__span-12-3"><a id="__codelineno-12-3" name="__codelineno-12-3" href="#__codelineno-12-3"></a>
 </span><span id="__span-12-4"><a id="__codelineno-12-4" name="__codelineno-12-4" href="#__codelineno-12-4"></a><span class="c1"># Check if current month is favorable</span>
-</span><span id="__span-12-5"><a id="__codelineno-12-5" name="__codelineno-12-5" href="#__codelineno-12-5"></a>sqa-cli<span class="w"> </span>analyze<span class="w"> </span>--ticker<span class="w"> </span>AAPL<span class="w"> </span>--methods<span class="w"> </span>seasonal
+</span><span id="__span-12-5"><a id="__codelineno-12-5" name="__codelineno-12-5" href="#__codelineno-12-5"></a>sqa<span class="w"> </span>analyze<span class="w"> </span>--ticker<span class="w"> </span>AAPL<span class="w"> </span>--methods<span class="w"> </span>seasonal
 </span></code></pre></div>
 <h2 id="tips-and-best-practices">Tips and Best Practices<a class="headerlink" href="#tips-and-best-practices" title="Permanent link">&para;</a></h2>
 <h3 id="fpop-analysis">FPOP Analysis<a class="headerlink" href="#fpop-analysis" title="Permanent link">&para;</a></h3>
@@ -2347,10 +2347,10 @@
     
       
       
-      <script id="__config" type="application/json">{"annotate": null, "base": "../..", "features": ["navigation.instant", "navigation.tracking", "navigation.tabs", "navigation.tabs.sticky", "navigation.sections", "navigation.path", "navigation.indexes", "navigation.top", "toc.follow", "search.suggest", "search.highlight", "search.share", "header.autohide", "content.code.copy", "content.code.annotate", "content.tabs.link", "content.tooltips", "content.action.edit", "content.action.view"], "search": "../../assets/javascripts/workers/search.2c215733.min.js", "tags": null, "translations": {"clipboard.copied": "Copied to clipboard", "clipboard.copy": "Copy to clipboard", "search.result.more.one": "1 more on this page", "search.result.more.other": "# more on this page", "search.result.none": "No matching documents", "search.result.one": "1 matching document", "search.result.other": "# matching documents", "search.result.placeholder": "Type to start searching", "search.result.term.missing": "Missing", "select.version": "Select version"}, "version": null}</script>
+      <script id="__config" type="application/json">{"annotate": null, "base": "../..", "features": ["navigation.instant", "navigation.tracking", "navigation.tabs", "navigation.tabs.sticky", "navigation.sections", "navigation.path", "navigation.indexes", "navigation.top", "toc.follow", "search.suggest", "search.highlight", "search.share", "header.autohide", "content.code.copy", "content.code.annotate", "content.tabs.link", "content.tooltips", "content.action.edit", "content.action.view"], "search": "../../assets/javascripts/workers/search.a7633da7.min.js", "tags": null, "translations": {"clipboard.copied": "Copied to clipboard", "clipboard.copy": "Copy to clipboard", "search.result.more.one": "1 more on this page", "search.result.more.other": "# more on this page", "search.result.none": "No matching documents", "search.result.one": "1 matching document", "search.result.other": "# matching documents", "search.result.placeholder": "Type to start searching", "search.result.term.missing": "Missing", "select.version": "Select version"}, "version": null}</script>
     
     
-      <script src="../../assets/javascripts/bundle.79ae519e.min.js"></script>
+      <script src="../../assets/javascripts/bundle.a5f9d56c.min.js"></script>
       
         <script src="../../assets/js/mathjax.js"></script>
       

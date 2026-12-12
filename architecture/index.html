@@ -25,7 +25,7 @@
       
       
       <link rel="icon" href="../assets/images/favicon.png">
-      <meta name="generator" content="mkdocs-1.6.1, mkdocs-material-9.7.6">
+      <meta name="generator" content="mkdocs-1.6.1, mkdocs-material-9.8.2">
     
     
       
@@ -33,10 +33,10 @@
       
     
     
-      <link rel="stylesheet" href="../assets/stylesheets/main.484c7ddc.min.css">
+      <link rel="stylesheet" href="../assets/stylesheets/main.57a0d79d.min.css">
       
         
-        <link rel="stylesheet" href="../assets/stylesheets/palette.ab4e12ef.min.css">
+        <link rel="stylesheet" href="../assets/stylesheets/palette.fb2fffe2.min.css">
       
       
 
@@ -1109,10 +1109,10 @@
       <ul class="md-nav__list">
         
           <li class="md-nav__item">
-  <a href="#1-dispatcher-libsqaclidispatcherrb" class="md-nav__link">
+  <a href="#1-app-libsqacliapprb" class="md-nav__link">
     <span class="md-ellipsis">
       
-        1. Dispatcher (lib/sqa/cli/dispatcher.rb)
+        1. App (lib/sqa/cli/app.rb)
       
     </span>
   </a>
@@ -1709,10 +1709,10 @@
       <ul class="md-nav__list">
         
           <li class="md-nav__item">
-  <a href="#1-dispatcher-libsqaclidispatcherrb" class="md-nav__link">
+  <a href="#1-app-libsqacliapprb" class="md-nav__link">
     <span class="md-ellipsis">
       
-        1. Dispatcher (lib/sqa/cli/dispatcher.rb)
+        1. App (lib/sqa/cli/app.rb)
       
     </span>
   </a>
@@ -2126,7 +2126,7 @@
 <h2 id="project-structure">Project Structure<a class="headerlink" href="#project-structure" title="Permanent link">&para;</a></h2>
 <div class="language-text highlight"><pre><span></span><code><span id="__span-0-1"><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a>sqa-cli/
 </span><span id="__span-0-2"><a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a>├── bin/
-</span><span id="__span-0-3"><a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a>│   └── sqa-cli              # Executable entry point
+</span><span id="__span-0-3"><a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a>│   └── sqa                  # Executable entry point
 </span><span id="__span-0-4"><a id="__codelineno-0-4" name="__codelineno-0-4" href="#__codelineno-0-4"></a>├── lib/
 </span><span id="__span-0-5"><a id="__codelineno-0-5" name="__codelineno-0-5" href="#__codelineno-0-5"></a>│   └── sqa/cli/
 </span><span id="__span-0-6"><a id="__codelineno-0-6" name="__codelineno-0-6" href="#__codelineno-0-6"></a>│       ├── commands/        # Command implementations
@@ -2138,7 +2138,7 @@
 </span><span id="__span-0-12"><a id="__codelineno-0-12" name="__codelineno-0-12" href="#__codelineno-0-12"></a>│       │   ├── kbs.rb
 </span><span id="__span-0-13"><a id="__codelineno-0-13" name="__codelineno-0-13" href="#__codelineno-0-13"></a>│       │   ├── stream.rb
 </span><span id="__span-0-14"><a id="__codelineno-0-14" name="__codelineno-0-14" href="#__codelineno-0-14"></a>│       │   └── optimize.rb
-</span><span id="__span-0-15"><a id="__codelineno-0-15" name="__codelineno-0-15" href="#__codelineno-0-15"></a>│       ├── dispatcher.rb    # Command router
+</span><span id="__span-0-15"><a id="__codelineno-0-15" name="__codelineno-0-15" href="#__codelineno-0-15"></a>│       ├── app.rb           # Thor application (options, help, dispatch)
 </span><span id="__span-0-16"><a id="__codelineno-0-16" name="__codelineno-0-16" href="#__codelineno-0-16"></a>│       └── version.rb       # Version info
 </span><span id="__span-0-17"><a id="__codelineno-0-17" name="__codelineno-0-17" href="#__codelineno-0-17"></a>├── test/                    # Minitest suite
 </span><span id="__span-0-18"><a id="__codelineno-0-18" name="__codelineno-0-18" href="#__codelineno-0-18"></a>├── data/
@@ -2151,19 +2151,14 @@
 </span></code></pre></div>
 <h2 id="design-patterns">Design Patterns<a class="headerlink" href="#design-patterns" title="Permanent link">&para;</a></h2>
 <h3 id="command-pattern">Command Pattern<a class="headerlink" href="#command-pattern" title="Permanent link">&para;</a></h3>
-<p>SQA CLI uses the <strong>Command Pattern</strong> for modular, extensible command handling:</p>
-<div class="language-ruby highlight"><pre><span></span><code><span id="__span-1-1"><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a><span class="c1"># Dispatcher routes to appropriate command</span>
-</span><span id="__span-1-2"><a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a><span class="k">class</span><span class="w"> </span><span class="nc">Dispatcher</span>
-</span><span id="__span-1-3"><a id="__codelineno-1-3" name="__codelineno-1-3" href="#__codelineno-1-3"></a><span class="w">  </span><span class="no">COMMANDS</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="sx">%w[help version analyze backtest ...]</span>
-</span><span id="__span-1-4"><a id="__codelineno-1-4" name="__codelineno-1-4" href="#__codelineno-1-4"></a>
-</span><span id="__span-1-5"><a id="__codelineno-1-5" name="__codelineno-1-5" href="#__codelineno-1-5"></a><span class="w">  </span><span class="k">def</span><span class="w"> </span><span class="nf">execute</span>
-</span><span id="__span-1-6"><a id="__codelineno-1-6" name="__codelineno-1-6" href="#__codelineno-1-6"></a><span class="w">    </span><span class="k">case</span><span class="w"> </span><span class="n">command</span>
-</span><span id="__span-1-7"><a id="__codelineno-1-7" name="__codelineno-1-7" href="#__codelineno-1-7"></a><span class="w">    </span><span class="k">when</span><span class="w"> </span><span class="s1">&#39;analyze&#39;</span>
-</span><span id="__span-1-8"><a id="__codelineno-1-8" name="__codelineno-1-8" href="#__codelineno-1-8"></a><span class="w">      </span><span class="no">Commands</span><span class="o">::</span><span class="no">Analyze</span><span class="o">.</span><span class="n">new</span><span class="p">(</span><span class="n">args</span><span class="p">)</span><span class="o">.</span><span class="n">execute</span>
-</span><span id="__span-1-9"><a id="__codelineno-1-9" name="__codelineno-1-9" href="#__codelineno-1-9"></a><span class="w">    </span><span class="c1"># ...</span>
-</span><span id="__span-1-10"><a id="__codelineno-1-10" name="__codelineno-1-10" href="#__codelineno-1-10"></a><span class="w">    </span><span class="k">end</span>
-</span><span id="__span-1-11"><a id="__codelineno-1-11" name="__codelineno-1-11" href="#__codelineno-1-11"></a><span class="w">  </span><span class="k">end</span>
-</span><span id="__span-1-12"><a id="__codelineno-1-12" name="__codelineno-1-12" href="#__codelineno-1-12"></a><span class="k">end</span>
+<p>SQA CLI uses the <strong>Command Pattern</strong> on top of <a href="https://github.com/rails/thor">Thor</a>:
+the Thor app declares each command and its options, and hands the parsed
+options to a command class that does the work.</p>
+<div class="language-ruby highlight"><pre><span></span><code><span id="__span-1-1"><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a><span class="k">class</span><span class="w"> </span><span class="nc">App</span><span class="w"> </span><span class="o">&lt;</span><span class="w"> </span><span class="no">Thor</span>
+</span><span id="__span-1-2"><a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a><span class="w">  </span><span class="n">desc</span><span class="w"> </span><span class="s1">'analyze'</span><span class="p">,</span><span class="w"> </span><span class="s1">'Run various analysis methods (FPOP, regime, seasonal)'</span>
+</span><span id="__span-1-3"><a id="__codelineno-1-3" name="__codelineno-1-3" href="#__codelineno-1-3"></a><span class="w">  </span><span class="n">opt</span><span class="w"> </span><span class="no">Commands</span><span class="o">::</span><span class="no">Analyze</span><span class="p">,</span><span class="w"> </span><span class="ss">:methods</span><span class="p">,</span><span class="w"> </span><span class="ss">aliases</span><span class="p">:</span><span class="w"> </span><span class="s1">'-m'</span><span class="p">,</span><span class="w"> </span><span class="ss">type</span><span class="p">:</span><span class="w"> </span><span class="ss">:array</span>
+</span><span id="__span-1-4"><a id="__codelineno-1-4" name="__codelineno-1-4" href="#__codelineno-1-4"></a><span class="w">  </span><span class="k">def</span><span class="w"> </span><span class="nf">analyze</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">run_command</span><span class="p">(</span><span class="no">Commands</span><span class="o">::</span><span class="no">Analyze</span><span class="p">)</span>
+</span><span id="__span-1-5"><a id="__codelineno-1-5" name="__codelineno-1-5" href="#__codelineno-1-5"></a><span class="k">end</span>
 </span></code></pre></div>
 <p><strong>Benefits:</strong>
 - Easy to add new commands
@@ -2181,7 +2176,7 @@
 </span><span id="__span-2-8"><a id="__codelineno-2-8" name="__codelineno-2-8" href="#__codelineno-2-8"></a>  └── Commands::Optimize
 </span></code></pre></div>
 <p>All commands inherit from <code>Commands::Base</code> which provides:
-- Option parsing with OptionParser
+- Option defaults and type coercion (parsing is Thor's job)
 - Stock data loading
 - Common output formatting
 - Error handling
@@ -2202,47 +2197,45 @@
 - Clear organization
 - Easy to understand relationships</p>
 <h2 id="core-components">Core Components<a class="headerlink" href="#core-components" title="Permanent link">&para;</a></h2>
-<h3 id="1-dispatcher-libsqaclidispatcherrb">1. Dispatcher (<code>lib/sqa/cli/dispatcher.rb</code>)<a class="headerlink" href="#1-dispatcher-libsqaclidispatcherrb" title="Permanent link">&para;</a></h3>
+<h3 id="1-app-libsqacliapprb">1. App (<code>lib/sqa/cli/app.rb</code>)<a class="headerlink" href="#1-app-libsqacliapprb" title="Permanent link">&para;</a></h3>
+<p>A <code>Thor</code> subclass.</p>
 <p><strong>Responsibilities:</strong>
-- Parse command-line arguments
-- Route to appropriate command
-- Handle unknown commands
-- Display help</p>
+- Declare each command, its options, types, enums and help text
+- Parse the command line and dispatch
+- Report unknown commands, bad option values and command failures on stderr with a non-zero exit</p>
 <p><strong>Key Methods:</strong>
-- <code>run(args)</code> - Entry point
-- <code>execute</code> - Route to command
-- <code>show_help</code> - Display usage</p>
+- <code>start(argv)</code> - Entry point; rewrites <code>COMMAND --help</code> to <code>help COMMAND</code>
+- <code>opt(command_class, name, **spec)</code> - A <code>method_option</code> whose default comes from the command class
+- <code>run_command(command_class)</code> - Loads <code>sqa</code> if the command needs it, builds the command and runs it</p>
 <h3 id="2-base-command-libsqaclicommandsbaserb">2. Base Command (<code>lib/sqa/cli/commands/base.rb</code>)<a class="headerlink" href="#2-base-command-libsqaclicommandsbaserb" title="Permanent link">&para;</a></h3>
 <p><strong>Responsibilities:</strong>
-- Option parsing
+- Merge defaults into the parsed options and coerce their types
 - Stock data loading
-- Common formatting
-- Shared functionality</p>
+- Common formatting</p>
 <p><strong>Key Methods:</strong>
-- <code>initialize(args)</code> - Setup
+- <code>Base.normalize(options)</code> - Defaults + given options, coerced
+- <code>initialize(options = {})</code> - Setup
 - <code>execute</code> - Abstract (must override)
 - <code>load_stock</code> - Load stock data
-- <code>parse_options</code> - Parse CLI options
-- <code>print_header</code> - Format output
-- <code>print_section</code> - Format output</p>
+- <code>print_header</code>, <code>print_section</code> - Format output</p>
 <h3 id="3-individual-commands">3. Individual Commands<a class="headerlink" href="#3-individual-commands" title="Permanent link">&para;</a></h3>
-<p>Each command implements:
-- <code>execute</code> - Main execution logic
-- <code>default_options</code> - Command defaults
-- <code>add_command_options</code> - Command-specific options
-- <code>banner</code> - Help text</p>
+<p>Each command class declares:
+- <code>DEFAULTS</code> - Option defaults (also read by the Thor app)
+- <code>OPTION_TYPES</code> - Coercions for values Thor cannot fully shape (<code>:float</code>, <code>:integer</code>, <code>:list</code>, ...)
+- <code>DESCRIPTION</code> - Long help text
+- <code>execute</code> - Main execution logic</p>
 <h3 id="4-version-module-libsqacliversionrb">4. Version Module (<code>lib/sqa/cli/version.rb</code>)<a class="headerlink" href="#4-version-module-libsqacliversionrb" title="Permanent link">&para;</a></h3>
 <p>Simple module defining the version constant:</p>
 <div class="language-ruby highlight"><pre><span></span><code><span id="__span-4-1"><a id="__codelineno-4-1" name="__codelineno-4-1" href="#__codelineno-4-1"></a><span class="k">module</span><span class="w"> </span><span class="nn">SQA</span>
 </span><span id="__span-4-2"><a id="__codelineno-4-2" name="__codelineno-4-2" href="#__codelineno-4-2"></a><span class="w">  </span><span class="k">module</span><span class="w"> </span><span class="nn">CLI</span>
-</span><span id="__span-4-3"><a id="__codelineno-4-3" name="__codelineno-4-3" href="#__codelineno-4-3"></a><span class="w">    </span><span class="no">VERSION</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s2">&quot;0.1.0&quot;</span>
+</span><span id="__span-4-3"><a id="__codelineno-4-3" name="__codelineno-4-3" href="#__codelineno-4-3"></a><span class="w">    </span><span class="no">VERSION</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s2">"0.1.0"</span>
 </span><span id="__span-4-4"><a id="__codelineno-4-4" name="__codelineno-4-4" href="#__codelineno-4-4"></a><span class="w">  </span><span class="k">end</span>
 </span><span id="__span-4-5"><a id="__codelineno-4-5" name="__codelineno-4-5" href="#__codelineno-4-5"></a><span class="k">end</span>
 </span></code></pre></div>
 <h2 id="data-flow">Data Flow<a class="headerlink" href="#data-flow" title="Permanent link">&para;</a></h2>
 <pre class="mermaid"><code>graph LR
-    A[User] --&gt; B[bin/sqa-cli]
-    B --&gt; C[Dispatcher]
+    A[User] --&gt; B[bin/sqa]
+    B --&gt; C[App - Thor]
     C --&gt; D{Command?}
     D --&gt;|analyze| E[Commands::Analyze]
     D --&gt;|backtest| F[Commands::Backtest]
@@ -2255,21 +2248,14 @@
     F --&gt; J
     G --&gt; J</code></pre>
 <h2 id="option-parsing">Option Parsing<a class="headerlink" href="#option-parsing" title="Permanent link">&para;</a></h2>
-<p>Uses Ruby's <code>OptionParser</code> for robust CLI parsing:</p>
-<div class="language-ruby highlight"><pre><span></span><code><span id="__span-5-1"><a id="__codelineno-5-1" name="__codelineno-5-1" href="#__codelineno-5-1"></a><span class="k">def</span><span class="w"> </span><span class="nf">parse_options</span>
-</span><span id="__span-5-2"><a id="__codelineno-5-2" name="__codelineno-5-2" href="#__codelineno-5-2"></a><span class="w">  </span><span class="no">OptionParser</span><span class="o">.</span><span class="n">new</span><span class="w"> </span><span class="k">do</span><span class="w"> </span><span class="o">|</span><span class="n">opts</span><span class="o">|</span>
-</span><span id="__span-5-3"><a id="__codelineno-5-3" name="__codelineno-5-3" href="#__codelineno-5-3"></a><span class="w">    </span><span class="n">opts</span><span class="o">.</span><span class="n">banner</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">banner</span>
-</span><span id="__span-5-4"><a id="__codelineno-5-4" name="__codelineno-5-4" href="#__codelineno-5-4"></a>
-</span><span id="__span-5-5"><a id="__codelineno-5-5" name="__codelineno-5-5" href="#__codelineno-5-5"></a><span class="w">    </span><span class="c1"># Common options from base</span>
-</span><span id="__span-5-6"><a id="__codelineno-5-6" name="__codelineno-5-6" href="#__codelineno-5-6"></a><span class="w">    </span><span class="n">opts</span><span class="o">.</span><span class="n">on</span><span class="p">(</span><span class="s1">&#39;-t&#39;</span><span class="p">,</span><span class="w"> </span><span class="s1">&#39;--ticker SYMBOL&#39;</span><span class="p">,</span><span class="w"> </span><span class="s1">&#39;Stock ticker&#39;</span><span class="p">)</span><span class="w"> </span><span class="k">do</span><span class="w"> </span><span class="o">|</span><span class="n">ticker</span><span class="o">|</span>
-</span><span id="__span-5-7"><a id="__codelineno-5-7" name="__codelineno-5-7" href="#__codelineno-5-7"></a><span class="w">      </span><span class="vi">@options</span><span class="o">[</span><span class="ss">:ticker</span><span class="o">]</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">ticker</span><span class="o">.</span><span class="n">upcase</span>
-</span><span id="__span-5-8"><a id="__codelineno-5-8" name="__codelineno-5-8" href="#__codelineno-5-8"></a><span class="w">    </span><span class="k">end</span>
-</span><span id="__span-5-9"><a id="__codelineno-5-9" name="__codelineno-5-9" href="#__codelineno-5-9"></a>
-</span><span id="__span-5-10"><a id="__codelineno-5-10" name="__codelineno-5-10" href="#__codelineno-5-10"></a><span class="w">    </span><span class="c1"># Command-specific options</span>
-</span><span id="__span-5-11"><a id="__codelineno-5-11" name="__codelineno-5-11" href="#__codelineno-5-11"></a><span class="w">    </span><span class="n">add_command_options</span><span class="p">(</span><span class="n">opts</span><span class="p">)</span>
-</span><span id="__span-5-12"><a id="__codelineno-5-12" name="__codelineno-5-12" href="#__codelineno-5-12"></a><span class="w">  </span><span class="k">end</span><span class="o">.</span><span class="n">parse!</span><span class="p">(</span><span class="vi">@args</span><span class="p">)</span>
-</span><span id="__span-5-13"><a id="__codelineno-5-13" name="__codelineno-5-13" href="#__codelineno-5-13"></a><span class="k">end</span>
+<p>Options are declared with Thor, next to the command they belong to:</p>
+<div class="language-ruby highlight"><pre><span></span><code><span id="__span-5-1"><a id="__codelineno-5-1" name="__codelineno-5-1" href="#__codelineno-5-1"></a><span class="c1"># Options every command accepts</span>
+</span><span id="__span-5-2"><a id="__codelineno-5-2" name="__codelineno-5-2" href="#__codelineno-5-2"></a><span class="n">class_option</span><span class="w"> </span><span class="ss">:ticker</span><span class="p">,</span><span class="w"> </span><span class="ss">aliases</span><span class="p">:</span><span class="w"> </span><span class="s1">'-t'</span><span class="p">,</span><span class="w"> </span><span class="ss">type</span><span class="p">:</span><span class="w"> </span><span class="ss">:string</span><span class="p">,</span><span class="w"> </span><span class="ss">default</span><span class="p">:</span><span class="w"> </span><span class="s1">'AAPL'</span><span class="p">,</span><span class="w"> </span><span class="ss">banner</span><span class="p">:</span><span class="w"> </span><span class="s1">'SYMBOL'</span>
+</span><span id="__span-5-3"><a id="__codelineno-5-3" name="__codelineno-5-3" href="#__codelineno-5-3"></a>
+</span><span id="__span-5-4"><a id="__codelineno-5-4" name="__codelineno-5-4" href="#__codelineno-5-4"></a><span class="c1"># Command-specific options</span>
+</span><span id="__span-5-5"><a id="__codelineno-5-5" name="__codelineno-5-5" href="#__codelineno-5-5"></a><span class="n">opt</span><span class="w"> </span><span class="no">Commands</span><span class="o">::</span><span class="no">Show</span><span class="p">,</span><span class="w"> </span><span class="ss">:timeframe</span><span class="p">,</span><span class="w"> </span><span class="ss">aliases</span><span class="p">:</span><span class="w"> </span><span class="s1">'-f'</span><span class="p">,</span><span class="w"> </span><span class="ss">type</span><span class="p">:</span><span class="w"> </span><span class="ss">:numeric</span><span class="p">,</span><span class="w"> </span><span class="ss">banner</span><span class="p">:</span><span class="w"> </span><span class="s1">'DAYS'</span>
 </span></code></pre></div>
+<p>List options accept commas or spaces: <code>--indicators sma,rsi</code> or <code>--indicators sma rsi</code>.</p>
 <p><strong>Features:</strong>
 - Short and long options (-t, --ticker)
 - Type conversion
@@ -2281,7 +2267,7 @@
 <div class="language-ruby highlight"><pre><span></span><code><span id="__span-6-1"><a id="__codelineno-6-1" name="__codelineno-6-1" href="#__codelineno-6-1"></a><span class="k">def</span><span class="w"> </span><span class="nf">load_stock</span>
 </span><span id="__span-6-2"><a id="__codelineno-6-2" name="__codelineno-6-2" href="#__codelineno-6-2"></a><span class="w">  </span><span class="c1"># ...</span>
 </span><span id="__span-6-3"><a id="__codelineno-6-3" name="__codelineno-6-3" href="#__codelineno-6-3"></a><span class="k">rescue</span><span class="w"> </span><span class="o">=&gt;</span><span class="w"> </span><span class="n">e</span>
-</span><span id="__span-6-4"><a id="__codelineno-6-4" name="__codelineno-6-4" href="#__codelineno-6-4"></a><span class="w">  </span><span class="nb">puts</span><span class="w"> </span><span class="s2">&quot;Error loading stock data: </span><span class="si">#{</span><span class="n">e</span><span class="o">.</span><span class="n">message</span><span class="si">}</span><span class="s2">&quot;</span>
+</span><span id="__span-6-4"><a id="__codelineno-6-4" name="__codelineno-6-4" href="#__codelineno-6-4"></a><span class="w">  </span><span class="nb">puts</span><span class="w"> </span><span class="s2">"Error loading stock data: </span><span class="si">#{</span><span class="n">e</span><span class="o">.</span><span class="n">message</span><span class="si">}</span><span class="s2">"</span>
 </span><span id="__span-6-5"><a id="__codelineno-6-5" name="__codelineno-6-5" href="#__codelineno-6-5"></a><span class="w">  </span><span class="nb">exit</span><span class="w"> </span><span class="mi">1</span>
 </span><span id="__span-6-6"><a id="__codelineno-6-6" name="__codelineno-6-6" href="#__codelineno-6-6"></a><span class="k">end</span>
 </span></code></pre></div>
@@ -2296,12 +2282,13 @@
 </span><span id="__span-7-2"><a id="__codelineno-7-2" name="__codelineno-7-2" href="#__codelineno-7-2"></a>├── test_helper.rb           # Test configuration
 </span><span id="__span-7-3"><a id="__codelineno-7-3" name="__codelineno-7-3" href="#__codelineno-7-3"></a>└── sqa/cli/
 </span><span id="__span-7-4"><a id="__codelineno-7-4" name="__codelineno-7-4" href="#__codelineno-7-4"></a>    ├── version_test.rb      # Version tests
-</span><span id="__span-7-5"><a id="__codelineno-7-5" name="__codelineno-7-5" href="#__codelineno-7-5"></a>    └── dispatcher_test.rb   # Dispatcher tests
+</span><span id="__span-7-5"><a id="__codelineno-7-5" name="__codelineno-7-5" href="#__codelineno-7-5"></a>    ├── app_test.rb          # Thor app tests
+</span><span id="__span-7-6"><a id="__codelineno-7-6" name="__codelineno-7-6" href="#__codelineno-7-6"></a>    └── commands/            # Command class tests
 </span></code></pre></div>
 <h3 id="test-coverage">Test Coverage<a class="headerlink" href="#test-coverage" title="Permanent link">&para;</a></h3>
 <p>Current coverage:
 - Version info
-- Dispatcher routing
+- Thor app: options, dispatch, error exits
 - Help display
 - Unknown commands
 - Version command</p>
@@ -2364,9 +2351,10 @@
 </span></code></pre></div></p>
 </li>
 <li>
-<p><strong>Add to dispatcher:</strong>
-   <div class="language-ruby highlight"><pre><span></span><code><span id="__span-10-1"><a id="__codelineno-10-1" name="__codelineno-10-1" href="#__codelineno-10-1"></a><span class="c1"># lib/sqa/cli/dispatcher.rb</span>
-</span><span id="__span-10-2"><a id="__codelineno-10-2" name="__codelineno-10-2" href="#__codelineno-10-2"></a><span class="no">COMMANDS</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="sx">%w[... new_command]</span>
+<p><strong>Declare it in the Thor app:</strong>
+   <div class="language-ruby highlight"><pre><span></span><code><span id="__span-10-1"><a id="__codelineno-10-1" name="__codelineno-10-1" href="#__codelineno-10-1"></a><span class="c1"># lib/sqa/cli/app.rb</span>
+</span><span id="__span-10-2"><a id="__codelineno-10-2" name="__codelineno-10-2" href="#__codelineno-10-2"></a><span class="n">desc</span><span class="w"> </span><span class="s1">'new_command'</span><span class="p">,</span><span class="w"> </span><span class="s1">'Summary'</span>
+</span><span id="__span-10-3"><a id="__codelineno-10-3" name="__codelineno-10-3" href="#__codelineno-10-3"></a><span class="k">def</span><span class="w"> </span><span class="nf">new_command</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">run_command</span><span class="p">(</span><span class="no">Commands</span><span class="o">::</span><span class="no">NewCommand</span><span class="p">)</span>
 </span></code></pre></div></p>
 </li>
 <li>
@@ -2403,7 +2391,7 @@
 <ul>
 <li>Ticker symbols validated by SQA gem</li>
 <li>File paths checked before reading</li>
-<li>Options validated by OptionParser</li>
+<li>Options validated by Thor</li>
 </ul>
 <h3 id="data-safety">Data Safety<a class="headerlink" href="#data-safety" title="Permanent link">&para;</a></h3>
 <ul>
@@ -2531,10 +2519,10 @@
     
       
       
-      <script id="__config" type="application/json">{"annotate": null, "base": "..", "features": ["navigation.instant", "navigation.tracking", "navigation.tabs", "navigation.tabs.sticky", "navigation.sections", "navigation.path", "navigation.indexes", "navigation.top", "toc.follow", "search.suggest", "search.highlight", "search.share", "header.autohide", "content.code.copy", "content.code.annotate", "content.tabs.link", "content.tooltips", "content.action.edit", "content.action.view"], "search": "../assets/javascripts/workers/search.2c215733.min.js", "tags": null, "translations": {"clipboard.copied": "Copied to clipboard", "clipboard.copy": "Copy to clipboard", "search.result.more.one": "1 more on this page", "search.result.more.other": "# more on this page", "search.result.none": "No matching documents", "search.result.one": "1 matching document", "search.result.other": "# matching documents", "search.result.placeholder": "Type to start searching", "search.result.term.missing": "Missing", "select.version": "Select version"}, "version": null}</script>
+      <script id="__config" type="application/json">{"annotate": null, "base": "..", "features": ["navigation.instant", "navigation.tracking", "navigation.tabs", "navigation.tabs.sticky", "navigation.sections", "navigation.path", "navigation.indexes", "navigation.top", "toc.follow", "search.suggest", "search.highlight", "search.share", "header.autohide", "content.code.copy", "content.code.annotate", "content.tabs.link", "content.tooltips", "content.action.edit", "content.action.view"], "search": "../assets/javascripts/workers/search.a7633da7.min.js", "tags": null, "translations": {"clipboard.copied": "Copied to clipboard", "clipboard.copy": "Copy to clipboard", "search.result.more.one": "1 more on this page", "search.result.more.other": "# more on this page", "search.result.none": "No matching documents", "search.result.one": "1 matching document", "search.result.other": "# matching documents", "search.result.placeholder": "Type to start searching", "search.result.term.missing": "Missing", "select.version": "Select version"}, "version": null}</script>
     
     
-      <script src="../assets/javascripts/bundle.79ae519e.min.js"></script>
+      <script src="../assets/javascripts/bundle.a5f9d56c.min.js"></script>
       
         <script src="../assets/js/mathjax.js"></script>
       
