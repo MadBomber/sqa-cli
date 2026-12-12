@@ -7,7 +7,7 @@ Overview of the SQA CLI application architecture and design decisions.
 ```
 sqa-cli/
 ├── bin/
-│   └── sqa-cli              # Executable entry point
+│   └── sqa                  # Executable entry point
 ├── lib/
 │   └── sqa/cli/
 │       ├── commands/        # Command implementations
@@ -19,7 +19,7 @@ sqa-cli/
 │       │   ├── kbs.rb
 │       │   ├── stream.rb
 │       │   └── optimize.rb
-│       ├── dispatcher.rb    # Command router
+│       ├── app.rb           # Thor application (options, help, dispatch)
 │       └── version.rb       # Version info
 ├── test/                    # Minitest suite
 ├── data/
@@ -35,20 +35,15 @@ sqa-cli/
 
 ### Command Pattern
 
-SQA CLI uses the **Command Pattern** for modular, extensible command handling:
+SQA CLI uses the **Command Pattern** on top of [Thor](https://github.com/rails/thor):
+the Thor app declares each command and its options, and hands the parsed
+options to a command class that does the work.
 
 ```ruby
-# Dispatcher routes to appropriate command
-class Dispatcher
-  COMMANDS = %w[help version analyze backtest ...]
-
-  def execute
-    case command
-    when 'analyze'
-      Commands::Analyze.new(args).execute
-    # ...
-    end
-  end
+class App < Thor
+  desc 'analyze', 'Run various analysis methods (FPOP, regime, seasonal)'
+  opt Commands::Analyze, :methods, aliases: '-m', type: :array
+  def analyze = run_command(Commands::Analyze)
 end
 ```
 
@@ -72,7 +67,7 @@ Commands::Base
 ```
 
 All commands inherit from `Commands::Base` which provides:
-- Option parsing with OptionParser
+- Option defaults and type coercion (parsing is Thor's job)
 - Stock data loading
 - Common output formatting
 - Error handling
@@ -99,42 +94,41 @@ end
 
 ## Core Components
 
-### 1. Dispatcher (`lib/sqa/cli/dispatcher.rb`)
+### 1. App (`lib/sqa/cli/app.rb`)
+
+A `Thor` subclass.
 
 **Responsibilities:**
-- Parse command-line arguments
-- Route to appropriate command
-- Handle unknown commands
-- Display help
+- Declare each command, its options, types, enums and help text
+- Parse the command line and dispatch
+- Report unknown commands, bad option values and command failures on stderr with a non-zero exit
 
 **Key Methods:**
-- `run(args)` - Entry point
-- `execute` - Route to command
-- `show_help` - Display usage
+- `start(argv)` - Entry point; rewrites `COMMAND --help` to `help COMMAND`
+- `opt(command_class, name, **spec)` - A `method_option` whose default comes from the command class
+- `run_command(command_class)` - Loads `sqa` if the command needs it, builds the command and runs it
 
 ### 2. Base Command (`lib/sqa/cli/commands/base.rb`)
 
 **Responsibilities:**
-- Option parsing
+- Merge defaults into the parsed options and coerce their types
 - Stock data loading
 - Common formatting
-- Shared functionality
 
 **Key Methods:**
-- `initialize(args)` - Setup
+- `Base.normalize(options)` - Defaults + given options, coerced
+- `initialize(options = {})` - Setup
 - `execute` - Abstract (must override)
 - `load_stock` - Load stock data
-- `parse_options` - Parse CLI options
-- `print_header` - Format output
-- `print_section` - Format output
+- `print_header`, `print_section` - Format output
 
 ### 3. Individual Commands
 
-Each command implements:
+Each command class declares:
+- `DEFAULTS` - Option defaults (also read by the Thor app)
+- `OPTION_TYPES` - Coercions for values Thor cannot fully shape (`:float`, `:integer`, `:list`, ...)
+- `DESCRIPTION` - Long help text
 - `execute` - Main execution logic
-- `default_options` - Command defaults
-- `add_command_options` - Command-specific options
-- `banner` - Help text
 
 ### 4. Version Module (`lib/sqa/cli/version.rb`)
 
@@ -152,8 +146,8 @@ end
 
 ```mermaid
 graph LR
-    A[User] --> B[bin/sqa-cli]
-    B --> C[Dispatcher]
+    A[User] --> B[bin/sqa]
+    B --> C[App - Thor]
     C --> D{Command?}
     D -->|analyze| E[Commands::Analyze]
     D -->|backtest| F[Commands::Backtest]
@@ -169,23 +163,17 @@ graph LR
 
 ## Option Parsing
 
-Uses Ruby's `OptionParser` for robust CLI parsing:
+Options are declared with Thor, next to the command they belong to:
 
 ```ruby
-def parse_options
-  OptionParser.new do |opts|
-    opts.banner = banner
+# Options every command accepts
+class_option :ticker, aliases: '-t', type: :string, default: 'AAPL', banner: 'SYMBOL'
 
-    # Common options from base
-    opts.on('-t', '--ticker SYMBOL', 'Stock ticker') do |ticker|
-      @options[:ticker] = ticker.upcase
-    end
-
-    # Command-specific options
-    add_command_options(opts)
-  end.parse!(@args)
-end
+# Command-specific options
+opt Commands::Show, :timeframe, aliases: '-f', type: :numeric, banner: 'DAYS'
 ```
+
+List options accept commas or spaces: `--indicators sma,rsi` or `--indicators sma rsi`.
 
 **Features:**
 - Short and long options (-t, --ticker)
@@ -223,14 +211,15 @@ test/
 ├── test_helper.rb           # Test configuration
 └── sqa/cli/
     ├── version_test.rb      # Version tests
-    └── dispatcher_test.rb   # Dispatcher tests
+    ├── app_test.rb          # Thor app tests
+    └── commands/            # Command class tests
 ```
 
 ### Test Coverage
 
 Current coverage:
 - Version info
-- Dispatcher routing
+- Thor app: options, dispatch, error exits
 - Help display
 - Unknown commands
 - Version command
@@ -307,10 +296,11 @@ To add a new command:
    end
    ```
 
-2. **Add to dispatcher:**
+2. **Declare it in the Thor app:**
    ```ruby
-   # lib/sqa/cli/dispatcher.rb
-   COMMANDS = %w[... new_command]
+   # lib/sqa/cli/app.rb
+   desc 'new_command', 'Summary'
+   def new_command = run_command(Commands::NewCommand)
    ```
 
 3. **Add tests:**
@@ -347,7 +337,7 @@ To add a new command:
 
 - Ticker symbols validated by SQA gem
 - File paths checked before reading
-- Options validated by OptionParser
+- Options validated by Thor
 
 ### Data Safety
 

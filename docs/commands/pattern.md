@@ -5,7 +5,7 @@ Discover profitable trading patterns through reverse engineering of historical p
 ## Synopsis
 
 ```bash
-sqa-cli pattern [OPTIONS]
+sqa pattern [OPTIONS]
 ```
 
 ## Description
@@ -21,13 +21,13 @@ The pattern command identifies combinations of technical indicators that precede
 
 ```bash
 # Find patterns with 10% minimum gain
-sqa-cli pattern --ticker AAPL --min-gain 10
+sqa pattern --ticker AAPL --min-gain 10
 
 # Generate strategies from discovered patterns
-sqa-cli pattern --ticker AAPL --min-gain 10 --generate
+sqa pattern --ticker AAPL --min-gain 10 --generate
 
 # Export to CSV
-sqa-cli pattern --ticker AAPL --min-gain 10 --export patterns.csv
+sqa pattern --ticker AAPL --min-gain 10 --export patterns.csv
 ```
 
 ## See Also

@@ -8,11 +8,11 @@ SimpleCov.start do
   add_group 'CLI', 'lib/sqa/cli'
 end
 
-# Load CLI components only (don't load the full SQA gem for tests)
-require_relative '../lib/sqa/cli/version'
-require_relative '../lib/sqa/cli/dispatcher'
+# Load the Thor app only (don't load the full SQA gem for tests)
+require_relative '../lib/sqa/cli/app'
 
 require 'minitest/autorun'
+require 'minitest/mock'
 require 'minitest/reporters'
 
 Minitest::Reporters.use! [

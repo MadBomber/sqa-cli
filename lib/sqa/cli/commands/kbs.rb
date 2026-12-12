@@ -123,58 +123,18 @@ module SQA
         end
       end
 
-      KBS_BANNER_TEXT = <<~BANNER
-        Usage: sqa-cli kbs [options]
-
+      KBS_DESCRIPTION = <<~TEXT
         Run knowledge-based strategy using RETE forward-chaining inference.
-
-        Options:
-      BANNER
+      TEXT
 
       # KBS command - Knowledge-Based Strategy with RETE
       class Kbs < Base
         include KbsStrategyBuilder
         include KbsVectorBuilder
 
-        private
-
-        def default_options
-          super.merge(
-            rules: 'default',
-            show_rules: false,
-            show_facts: false,
-            backtest: false
-          )
-        end
-
-        def add_command_options(opts)
-          opts.on('-r', '--rules TYPE', %w[default custom minimal], 'Rule set to use:',
-                  '  default, custom, minimal') do |rules|
-            @options[:rules] = rules
-          end
-
-          add_display_flags(opts)
-
-          opts.on('-b', '--backtest', 'Run backtest with strategy') do
-            @options[:backtest] = true
-          end
-        end
-
-        def add_display_flags(opts)
-          opts.on('--show-rules', 'Display loaded rules') do
-            @options[:show_rules] = true
-          end
-
-          opts.on('--show-facts', 'Display asserted facts') do
-            @options[:show_facts] = true
-          end
-        end
-
-        def banner
-          KBS_BANNER_TEXT
-        end
-
-        public
+        DEFAULTS     = { rules: 'default', show_rules: false, show_facts: false, backtest: false }.freeze
+        OPTION_TYPES = {}.freeze
+        DESCRIPTION  = KBS_DESCRIPTION
 
         def execute
           stock = load_stock

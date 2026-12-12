@@ -104,16 +104,16 @@ puts "Latest price: #{prices.last}"
 
 ```bash
 # Analyze a stock
-./bin/sqa-cli analyze --ticker AAPL --methods all
+./bin/sqa analyze --ticker AAPL --methods all
 
 # Backtest strategy
-./bin/sqa-cli backtest --ticker AAPL --strategy RSI
+./bin/sqa backtest --ticker AAPL --strategy RSI
 
 # Discover patterns
-./bin/sqa-cli pattern --ticker TSLA --min-gain 10
+./bin/sqa pattern --ticker TSLA --min-gain 10
 
 # Portfolio optimization
-./bin/sqa-cli optimize --tickers AAPL,MSFT,GOOGL,TSLA
+./bin/sqa optimize --tickers AAPL,MSFT,GOOGL,TSLA
 ```
 
 ### Loading Portfolio Data

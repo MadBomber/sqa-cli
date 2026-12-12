@@ -4,11 +4,11 @@
 
 ```bash
 # 1. Show version
-bundle exec ./bin/sqa-cli version
-# Output: sqa-cli version 0.1.0
+bundle exec ./bin/sqa version
+# Output: sqa version 0.1.0
 
 # 2. Show help
-bundle exec ./bin/sqa-cli help
+bundle exec ./bin/sqa help
 # Lists all 7 available commands
 
 # 3. Run tests
@@ -45,11 +45,11 @@ Located in `test/`:
 ```
 sqa-cli/
 ├── bin/
-│   └── sqa-cli              # Executable
+│   └── sqa                  # Executable
 ├── lib/
 │   └── sqa/cli/
 │       ├── commands/        # 7 command classes
-│       ├── dispatcher.rb    # Command router
+│       ├── app.rb           # Thor application
 │       └── version.rb       # Version info
 ├── test/                    # Minitest suite
 ├── data/
@@ -69,7 +69,7 @@ sqa-cli/
 Similar to git, docker, kubectl - modular and extensible
 
 ### 2. Rich Option Parsing
-Each command has its own options via OptionParser
+Each command has its own options, declared with Thor
 
 ### 3. Comprehensive Testing
 Minitest suite with colored output and slowest test reporting
@@ -113,7 +113,7 @@ bundle exec rake test TESTOPTS="--verbose"
 
 - ✅ Full CLI infrastructure
 - ✅ All 7 commands implemented
-- ✅ Command dispatcher and routing
+- ✅ Command routing (Thor)
 - ✅ Option parsing for each command
 - ✅ Base command class with shared functionality
 - ✅ Comprehensive test suite (all passing)

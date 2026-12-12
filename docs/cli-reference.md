@@ -18,8 +18,8 @@ These options work with all commands:
 Show general help or command-specific help.
 
 ```bash
-sqa-cli help
-sqa-cli help [command]
+sqa help
+sqa help [command]
 ```
 
 ### version
@@ -27,12 +27,12 @@ sqa-cli help [command]
 Display the SQA CLI version.
 
 ```bash
-sqa-cli version
+sqa version
 ```
 
 **Output:**
 ```
-sqa-cli version 0.1.0
+sqa version 0.1.0
 ```
 
 ## Analysis Commands
@@ -42,7 +42,7 @@ sqa-cli version 0.1.0
 Run various analysis methods on stock data.
 
 ```bash
-sqa-cli analyze [options]
+sqa analyze [options]
 ```
 
 **Options:**
@@ -65,13 +65,13 @@ sqa-cli analyze [options]
 
 ```bash
 # Run all analysis methods
-sqa-cli analyze --ticker AAPL --methods all
+sqa analyze --ticker AAPL --methods all
 
 # Run specific methods
-sqa-cli analyze --ticker MSFT --methods fpop,regime
+sqa analyze --ticker MSFT --methods fpop,regime
 
 # Custom parameters
-sqa-cli analyze --ticker GOOGL --methods fpop --fpop-periods 15
+sqa analyze --ticker GOOGL --methods fpop --fpop-periods 15
 ```
 
 ### backtest
@@ -79,7 +79,7 @@ sqa-cli analyze --ticker GOOGL --methods fpop --fpop-periods 15
 Run strategy backtests on historical data.
 
 ```bash
-sqa-cli backtest [options]
+sqa backtest [options]
 ```
 
 **Options:**
@@ -109,13 +109,13 @@ sqa-cli backtest [options]
 
 ```bash
 # Backtest RSI strategy
-sqa-cli backtest --ticker AAPL --strategy RSI
+sqa backtest --ticker AAPL --strategy RSI
 
 # Compare all strategies
-sqa-cli backtest --ticker AAPL --compare
+sqa backtest --ticker AAPL --compare
 
 # Custom capital and commission
-sqa-cli backtest --ticker MSFT --strategy MACD --capital 50000 --commission 5.0
+sqa backtest --ticker MSFT --strategy MACD --capital 50000 --commission 5.0
 ```
 
 ### pattern
@@ -123,7 +123,7 @@ sqa-cli backtest --ticker MSFT --strategy MACD --capital 50000 --commission 5.0
 Discover profitable trading patterns using reverse engineering.
 
 ```bash
-sqa-cli pattern [options]
+sqa pattern [options]
 ```
 
 **Options:**
@@ -143,13 +143,13 @@ sqa-cli pattern [options]
 
 ```bash
 # Find patterns with 10% gain
-sqa-cli pattern --ticker AAPL --min-gain 10
+sqa pattern --ticker AAPL --min-gain 10
 
 # Generate strategies from patterns
-sqa-cli pattern --ticker TSLA --min-gain 15 --generate
+sqa pattern --ticker TSLA --min-gain 15 --generate
 
 # Export to CSV
-sqa-cli pattern --ticker MSFT --min-gain 12 --export patterns.csv
+sqa pattern --ticker MSFT --min-gain 12 --export patterns.csv
 ```
 
 ### genetic
@@ -157,7 +157,7 @@ sqa-cli pattern --ticker MSFT --min-gain 12 --export patterns.csv
 Evolve strategy parameters using genetic programming.
 
 ```bash
-sqa-cli genetic [options]
+sqa genetic [options]
 ```
 
 **Options:**
@@ -174,13 +174,13 @@ sqa-cli genetic [options]
 
 ```bash
 # Default genetic programming
-sqa-cli genetic --ticker AAPL
+sqa genetic --ticker AAPL
 
 # Custom population and generations
-sqa-cli genetic --ticker TSLA --population 30 --generations 20
+sqa genetic --ticker TSLA --population 30 --generations 20
 
 # Adjust rates
-sqa-cli genetic --ticker MSFT --mutation-rate 0.2 --crossover-rate 0.8
+sqa genetic --ticker MSFT --mutation-rate 0.2 --crossover-rate 0.8
 ```
 
 ### kbs
@@ -188,7 +188,7 @@ sqa-cli genetic --ticker MSFT --mutation-rate 0.2 --crossover-rate 0.8
 Use knowledge-based strategy with RETE inference.
 
 ```bash
-sqa-cli kbs [options]
+sqa kbs [options]
 ```
 
 **Options:**
@@ -211,13 +211,13 @@ sqa-cli kbs [options]
 
 ```bash
 # Run with default rules
-sqa-cli kbs --ticker AAPL --rules default
+sqa kbs --ticker AAPL --rules default
 
 # Show rules and facts
-sqa-cli kbs --ticker AAPL --rules default --show-rules --show-facts
+sqa kbs --ticker AAPL --rules default --show-rules --show-facts
 
 # Backtest the strategy
-sqa-cli kbs --ticker MSFT --rules default --backtest
+sqa kbs --ticker MSFT --rules default --backtest
 ```
 
 ### stream
@@ -225,7 +225,7 @@ sqa-cli kbs --ticker MSFT --rules default --backtest
 Simulate real-time price streaming with strategy execution.
 
 ```bash
-sqa-cli stream [options]
+sqa stream [options]
 ```
 
 **Options:**
@@ -241,13 +241,13 @@ sqa-cli stream [options]
 
 ```bash
 # Stream with RSI strategy
-sqa-cli stream --ticker AAPL --strategies RSI
+sqa stream --ticker AAPL --strategies RSI
 
 # Multiple strategies
-sqa-cli stream --ticker TSLA --strategies RSI,MACD
+sqa stream --ticker TSLA --strategies RSI,MACD
 
 # Custom window and updates
-sqa-cli stream --ticker MSFT --strategies RSI --window 150 --updates 100
+sqa stream --ticker MSFT --strategies RSI --window 150 --updates 100
 ```
 
 ### optimize
@@ -255,7 +255,7 @@ sqa-cli stream --ticker MSFT --strategies RSI --window 150 --updates 100
 Optimize portfolio allocation across multiple stocks.
 
 ```bash
-sqa-cli optimize [options]
+sqa optimize [options]
 ```
 
 **Options:**
@@ -278,13 +278,13 @@ sqa-cli optimize [options]
 
 ```bash
 # Optimize using Sharpe ratio
-sqa-cli optimize --tickers AAPL,MSFT,GOOGL
+sqa optimize --tickers AAPL,MSFT,GOOGL
 
 # Use different method
-sqa-cli optimize --tickers AAPL,MSFT,GOOGL,TSLA --method variance
+sqa optimize --tickers AAPL,MSFT,GOOGL,TSLA --method variance
 
 # Show risk metrics
-sqa-cli optimize --tickers AAPL,MSFT,GOOGL --risk-metrics
+sqa optimize --tickers AAPL,MSFT,GOOGL --risk-metrics
 ```
 
 ## Exit Codes

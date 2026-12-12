@@ -5,7 +5,7 @@ The `backtest` command tests trading strategies against historical data to evalu
 ## Synopsis
 
 ```bash
-sqa-cli backtest [OPTIONS]
+sqa backtest [OPTIONS]
 ```
 
 ## Description
@@ -147,7 +147,7 @@ Profit Factor: 1.67
 ### Basic Backtest
 
 ```bash
-sqa-cli backtest --ticker AAPL --strategy RSI
+sqa backtest --ticker AAPL --strategy RSI
 ```
 
 Output:
@@ -169,13 +169,13 @@ Backtest Results:
 ### Different Strategy
 
 ```bash
-sqa-cli backtest --ticker MSFT --strategy MACD
+sqa backtest --ticker MSFT --strategy MACD
 ```
 
 ### Custom Capital
 
 ```bash
-sqa-cli backtest --ticker GOOGL --strategy SMA --capital 50000
+sqa backtest --ticker GOOGL --strategy SMA --capital 50000
 ```
 
 Starts with $50,000 instead of default $10,000.
@@ -183,7 +183,7 @@ Starts with $50,000 instead of default $10,000.
 ### Custom Commission
 
 ```bash
-sqa-cli backtest --ticker TSLA --strategy RSI --commission 5.0
+sqa backtest --ticker TSLA --strategy RSI --commission 5.0
 ```
 
 Uses $5 commission per trade (default is $1).
@@ -191,7 +191,7 @@ Uses $5 commission per trade (default is $1).
 ### Compare All Strategies
 
 ```bash
-sqa-cli backtest --ticker AAPL --compare
+sqa backtest --ticker AAPL --compare
 ```
 
 Output:
@@ -219,7 +219,7 @@ Best Strategy: MACD (18.50% return)
 ### Verbose Output
 
 ```bash
-sqa-cli backtest --ticker AAPL --strategy RSI --verbose
+sqa backtest --ticker AAPL --strategy RSI --verbose
 ```
 
 Shows trade-by-trade details and intermediate calculations.
@@ -249,13 +249,13 @@ Shows trade-by-trade details and intermediate calculations.
 
 ```bash
 # 1. Backtest single strategy
-sqa-cli backtest --ticker AAPL --strategy RSI
+sqa backtest --ticker AAPL --strategy RSI
 
 # 2. If promising, compare with others
-sqa-cli backtest --ticker AAPL --compare
+sqa backtest --ticker AAPL --compare
 
 # 3. If best performer, optimize parameters
-sqa-cli genetic --ticker AAPL
+sqa genetic --ticker AAPL
 ```
 
 ### Multi-Stock Analysis
@@ -264,7 +264,7 @@ sqa-cli genetic --ticker AAPL
 # Test strategy across multiple stocks
 for ticker in AAPL MSFT GOOGL TSLA; do
   echo "Testing $ticker..."
-  sqa-cli backtest --ticker $ticker --strategy RSI
+  sqa backtest --ticker $ticker --strategy RSI
 done
 ```
 
@@ -273,7 +273,7 @@ done
 ```bash
 # Test with different capital amounts
 for capital in 10000 25000 50000 100000; do
-  sqa-cli backtest --ticker AAPL --strategy RSI --capital $capital
+  sqa backtest --ticker AAPL --strategy RSI --capital $capital
 done
 ```
 
@@ -339,7 +339,7 @@ Test strategy over rolling windows:
 
 ```bash
 # Future enhancement
-sqa-cli backtest --ticker AAPL --strategy RSI --walk-forward
+sqa backtest --ticker AAPL --strategy RSI --walk-forward
 ```
 
 ### Monte Carlo Simulation
@@ -348,7 +348,7 @@ Randomize trade order to test robustness:
 
 ```bash
 # Future enhancement
-sqa-cli backtest --ticker AAPL --strategy RSI --monte-carlo
+sqa backtest --ticker AAPL --strategy RSI --monte-carlo
 ```
 
 ## Related Commands

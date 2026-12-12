@@ -1,18 +1,85 @@
 # frozen_string_literal: true
 
-require 'optparse'
+require_relative '../style'
 
 module SQA
   module CLI
     module Commands
-      # Base class for all CLI commands
+      # Base class for the objects that carry out a CLI command.
+      #
+      # Parsing, help and dispatch belong to {SQA::CLI::App} (Thor). A command
+      # is handed the parsed options and does the work in {#execute}, so it can
+      # be built and run directly — in a test, or from other Ruby code:
+      #
+      #   SQA::CLI::Commands::Show.new(ticker: "msft", timeframe: 10).execute
+      #
+      # Subclasses declare two constants:
+      #
+      # - `DEFAULTS` — option name => default value. {SQA::CLI::App} reads the
+      #   same hash for its Thor `default:`s, so a default is stated once.
+      # - `OPTION_TYPES` — option name => one of {COERCIONS}' keys, for values
+      #   Thor's own types cannot fully shape (a Float that must stay a Float
+      #   when typed as "5000", a list that may arrive comma-separated).
       class Base
-        attr_reader :options, :args
+        # Options every command accepts.
+        RULE_WIDTH   = 70
+        DEFAULTS     = { ticker: 'AAPL', verbose: false }.freeze
+        OPTION_TYPES = { ticker: :upcase }.freeze
 
-        def initialize(args)
-          @args = args
-          @options = default_options
-          parse_options
+        # Splits list values on commas, so both `--tickers AAPL MSFT` (Thor's
+        # array syntax) and `--tickers AAPL,MSFT` work.
+        LIST = ->(value) { Array(value).flat_map { |item| item.to_s.split(',') }.map(&:strip).reject(&:empty?) }
+
+        COERCIONS = {
+          float:         ->(value) { Float(value) },
+          integer:       ->(value) { Integer(value) },
+          upcase:        ->(value) { value.to_s.upcase },
+          list:          LIST,
+          upcase_list:   ->(value) { LIST.call(value).map(&:upcase) },
+          downcase_list: ->(value) { LIST.call(value).map(&:downcase) }
+        }.freeze
+
+        class << self
+          # @return [Hash{Symbol => Object}] Base defaults overlaid with the subclass's own
+          def defaults = Base::DEFAULTS.merge(self::DEFAULTS)
+
+          # @return [Hash{Symbol => Symbol}] Base option types overlaid with the subclass's own
+          def option_types = Base::OPTION_TYPES.merge(self::OPTION_TYPES)
+
+          # Whether the command needs the `sqa` gem loaded before it runs.
+          #
+          # @return [Boolean]
+          def uses_sqa? = true
+
+          # Shapes one option value. nil passes through untouched.
+          #
+          # @param value [Object]
+          # @param type [Symbol, nil] A key of {COERCIONS}, or nil for no change
+          # @return [Object]
+          def coerce(value, type)
+            return value if value.nil? || type.nil?
+
+            COERCIONS.fetch(type).call(value)
+          end
+
+          # Defaults, overlaid with the given options, each shaped by its type.
+          #
+          # @param given [Hash] Options keyed by String or Symbol (Thor's hash works as is)
+          # @return [Hash{Symbol => Object}]
+          def normalize(given)
+            types  = option_types
+            merged = defaults.merge(given.to_h.transform_keys(&:to_sym).compact)
+
+            merged.to_h { |name, value| [name, coerce(value, types[name])] }
+          end
+        end
+
+        # @return [Hash{Symbol => Object}] Normalized options
+        attr_reader :options
+
+        # @param options [Hash] Parsed options; anything missing takes its default
+        def initialize(options = {})
+          @options = self.class.normalize(options)
         end
 
         def execute
@@ -21,62 +88,14 @@ module SQA
 
         private
 
-        def default_options
-          {
-            ticker: 'AAPL',
-            verbose: false
-          }
-        end
-
-        def parse_options
-          OptionParser.new do |opts|
-            opts.banner = banner
-            add_common_options(opts)
-            add_command_options(opts)
-          end.parse!(@args)
-        rescue OptionParser::InvalidOption => e
-          puts "Error: #{e.message}"
-          puts "\nRun with --help for usage information."
-          exit 1
-        end
-
-        def add_common_options(opts)
-          opts.on('-t', '--ticker SYMBOL', 'Stock ticker symbol (default: AAPL)') do |ticker|
-            @options[:ticker] = ticker.upcase
-          end
-
-          opts.on('-v', '--verbose', 'Verbose output') do
-            @options[:verbose] = true
-          end
-
-          opts.on('-h', '--help', 'Show this help message') do
-            puts opts
-            exit
-          end
-        end
-
-        def add_command_options(_opts)
-          # Override in subclasses
-        end
-
-        def banner
-          "Usage: sqa-cli #{command_name} [options]"
-        end
-
-        def command_name
-          self.class.name.split('::').last.downcase
-        end
-
         def print_header(text)
-          puts "\n#{'=' * 70}"
-          puts text
-          puts '=' * 70
+          rule = Style.heading('━' * RULE_WIDTH)
+          puts "\n#{rule}\n  #{Style.heading(text)}\n#{rule}\n\n"
         end
 
         def print_section(text)
-          puts "\n#{'-' * 70}"
-          puts text
-          puts '-' * 70
+          tail = '━' * [RULE_WIDTH - text.size - 4, 4].max
+          puts "\n#{Style.heading("━━ #{text} #{tail}")}\n\n"
         end
 
         def load_stock

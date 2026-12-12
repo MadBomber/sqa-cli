@@ -2,7 +2,7 @@
 
 module SQA
   module CLI
-    # Decides which Gemfile, if any, `bin/sqa-cli` should activate before it
+    # Decides which Gemfile, if any, `bin/sqa` should activate before it
     # loads anything else.
     #
     # Run from a checkout, the launcher has to activate the repo's bundle:

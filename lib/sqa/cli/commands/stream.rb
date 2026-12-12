@@ -38,49 +38,18 @@ module SQA
         end
       end
 
-      STREAM_BANNER_TEXT = <<~BANNER
-        Usage: sqa-cli stream [options]
-
+      STREAM_DESCRIPTION = <<~TEXT
         Simulate real-time price streaming with strategy execution.
         Uses historical data to simulate live price updates.
-
-        Options:
-      BANNER
+      TEXT
 
       # Stream command - Simulate real-time price streaming
       class Stream < Base
         include StreamSummaryReport
 
-        private
-
-        def default_options
-          super.merge(
-            strategies: ['RSI'],
-            window: 100,
-            updates: 50
-          )
-        end
-
-        def add_command_options(opts)
-          opts.on('-s', '--strategies LIST', Array, 'Strategies to run (comma-separated)') do |strategies|
-            @options[:strategies] = strategies
-          end
-
-          opts.on('-w', '--window SIZE', Integer, 'Rolling window size (default: 100)') do |window|
-            @options[:window] = window
-          end
-
-          opts.on('-u', '--updates COUNT', Integer,
-                  'Number of price updates to simulate (default: 50)') do |updates|
-            @options[:updates] = updates
-          end
-        end
-
-        def banner
-          STREAM_BANNER_TEXT
-        end
-
-        public
+        DEFAULTS     = { strategies: ['RSI'], window: 100, updates: 50 }.freeze
+        OPTION_TYPES = { strategies: :list, window: :integer, updates: :integer }.freeze
+        DESCRIPTION  = STREAM_DESCRIPTION
 
         def execute
           stock = load_stock

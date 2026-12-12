@@ -185,9 +185,7 @@ module SQA
 
       # Static banner text for Show's --help output. Kept outside the class
       # body so it doesn't count against Show's class-length budget.
-      SHOW_BANNER_TEXT = <<~BANNER
-        Usage: sqa-cli show [options]
-
+      SHOW_DESCRIPTION = <<~TEXT
         Display stock price data with technical indicators in a table format.
 
         This command supports any TA-Lib technical indicator. Common examples:
@@ -197,10 +195,8 @@ module SQA
           - And many more...
 
         To see all available indicators, run:
-          sqa-cli indicators
-
-        Options:
-      BANNER
+          sqa indicators
+      TEXT
 
       # Show command - Display stock price data with indicators in a table
       class Show < Base
@@ -209,53 +205,9 @@ module SQA
         include ShowIndicatorCalculator
         include ShowTableBuilder
 
-        private
-
-        def default_options
-          super.merge(
-            ticker: 'AAPL',
-            timeframe: 30,
-            indicators: [],
-            csv: nil
-          )
-        end
-
-        def add_command_options(opts)
-          add_display_options(opts)
-          add_output_options(opts)
-        end
-
-        def add_display_options(opts)
-          opts.on('-t', '--ticker SYMBOL', 'Stock ticker symbol (default: AAPL)') do |ticker|
-            @options[:ticker] = ticker.upcase
-          end
-
-          opts.on('-f', '--timeframe DAYS', Integer, 'Number of days to display (default: 30)') do |days|
-            @options[:timeframe] = days
-          end
-
-          add_indicators_option(opts)
-        end
-
-        def add_indicators_option(opts)
-          opts.on('-i', '--indicators INDICATORS', Array,
-                  'Comma-separated indicators (any TA-Lib indicator):',
-                  '  Examples: sma, ema, rsi, macd, bbands, stoch, adx, cci, etc.') do |indicators|
-            @options[:indicators] = indicators.map(&:downcase)
-          end
-        end
-
-        def add_output_options(opts)
-          opts.on('--csv FILE', 'Save table data to CSV file') do |file|
-            @options[:csv] = file
-          end
-        end
-
-        def banner
-          SHOW_BANNER_TEXT
-        end
-
-        public
+        DEFAULTS     = { timeframe: 30, indicators: [], csv: nil }.freeze
+        OPTION_TYPES = { timeframe: :integer, indicators: :downcase_list }.freeze
+        DESCRIPTION  = SHOW_DESCRIPTION
 
         def execute
           stock = load_stock

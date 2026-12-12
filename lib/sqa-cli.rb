@@ -11,12 +11,12 @@ require 'sqa'
 
 # Then load CLI components
 require_relative 'sqa/cli/version'
-require_relative 'sqa/cli/dispatcher'
-require_relative 'sqa/cli/commands/base'
+require_relative 'sqa/cli/app'
 
 module SQA
   module CLI
-    # Namespace for individual CLI subcommand classes (e.g. Show, Backtest, Analyze).
+    # Namespace for the classes that carry out each CLI command (e.g. Show,
+    # Backtest, Analyze). Parsing and dispatch live in SQA::CLI::App (Thor).
     module Commands
     end
   end

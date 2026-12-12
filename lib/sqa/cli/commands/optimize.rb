@@ -26,7 +26,7 @@ module SQA
 
         def print_stock_return_stats(returns)
           puts "  Annual Return: #{(returns.sum / returns.size * 252 * 100).round(2)}%"
-          puts "  Volatility: #{(returns.std_dev * Math.sqrt(252) * 100).round(2)}%"
+          puts "  Volatility: #{(returns.standard_deviation * Math.sqrt(252) * 100).round(2)}%"
         end
 
         def print_stock_risk_ratios(returns, prices, risk_free_rate)
@@ -70,11 +70,26 @@ module SQA
           nil
         end
 
+        # One row of daily returns per stock, all covering the same dates.
         def calculate_returns_matrix(stocks)
-          stocks.map do |stock|
-            prices = stock.df['adj_close_price'].to_a
-            prices.each_cons(2).map { |a, b| (b - a) / a }
-          end
+          aligned_prices(stocks).map { |prices| prices.each_cons(2).map { |a, b| (b - a) / a } }
+        end
+
+        # Stocks rarely have identical histories (one may be a day behind, or
+        # have listed later); the optimizer needs equal-length series, so keep
+        # only the dates every stock has a price for.
+        #
+        # @return [Array<Array<Float>>] Prices per stock, oldest first
+        def aligned_prices(stocks)
+          series = stocks.map { |stock| prices_by_date(stock.df) }
+          dates  = series.map(&:keys).reduce(:&).sort
+
+          series.map { |by_date| by_date.values_at(*dates) }
+        end
+
+        # @return [Hash{String => Float}] timestamp => adjusted close, skipping missing prices
+        def prices_by_date(data_frame)
+          data_frame['timestamp'].to_a.zip(data_frame['adj_close_price'].to_a).to_h.compact
         end
       end
 
@@ -100,7 +115,8 @@ module SQA
 
         def print_expected_performance(result)
           puts "\nExpected Performance:"
-          puts "  Return: #{(result[:return] * 100).round(2)}% (annualized)"
+          # minimum-variance and risk-parity results carry no expected return
+          puts "  Return: #{(result[:return] * 100).round(2)}% (annualized)" if result[:return]
           puts "  Volatility: #{(result[:volatility] * 100).round(2)}%"
           puts "  Sharpe Ratio: #{result[:sharpe].round(2)}" if result[:sharpe]
         end
@@ -115,7 +131,7 @@ module SQA
         def run_efficient_frontier(returns_matrix)
           puts "\nCalculating efficient frontier..."
 
-          frontier = SQA::PortfolioOptimizer.efficient_frontier(returns_matrix, points: 20)
+          frontier = SQA::PortfolioOptimizer.efficient_frontier(returns_matrix, num_portfolios: 20)
 
           print_frontier_table(frontier)
           print_max_sharpe_point(frontier)
@@ -147,13 +163,9 @@ module SQA
 
       OPTIMIZE_METHODS = %w[sharpe variance risk_parity efficient_frontier].freeze
 
-      OPTIMIZE_BANNER_TEXT = <<~BANNER
-        Usage: sqa-cli optimize [options]
-
+      OPTIMIZE_DESCRIPTION = <<~TEXT
         Portfolio optimization and risk management across multiple stocks.
-
-        Options:
-      BANNER
+      TEXT
 
       # Optimize command - Portfolio optimization and risk management
       class Optimize < Base
@@ -162,54 +174,10 @@ module SQA
         include OptimizeStockLoader
         include OptimizeResultReport
 
-        private
-
-        def default_options
-          super.merge(
-            tickers: %w[AAPL MSFT GOOGL],
-            method: 'sharpe',
-            risk_free_rate: 0.02,
-            target_return: nil,
-            risk_metrics: false
-          )
-        end
-
-        def add_command_options(opts)
-          add_portfolio_options(opts)
-          add_risk_options(opts)
-        end
-
-        def add_portfolio_options(opts)
-          opts.on('--tickers LIST', Array,
-                  'Comma-separated list of tickers (default: AAPL,MSFT,GOOGL)') do |tickers|
-            @options[:tickers] = tickers.map(&:upcase)
-          end
-
-          opts.on('-m', '--method METHOD', OPTIMIZE_METHODS, 'Optimization method:',
-                  "  #{OPTIMIZE_METHODS.join(', ')}") do |method|
-            @options[:method] = method
-          end
-        end
-
-        def add_risk_options(opts)
-          opts.on('--risk-free-rate RATE', Float, 'Risk-free rate (default: 0.02)') do |rate|
-            @options[:risk_free_rate] = rate
-          end
-
-          opts.on('--target-return RETURN', Float, 'Target return for optimization') do |target|
-            @options[:target_return] = target
-          end
-
-          opts.on('--risk-metrics', 'Show risk metrics for each stock') do
-            @options[:risk_metrics] = true
-          end
-        end
-
-        def banner
-          OPTIMIZE_BANNER_TEXT
-        end
-
-        public
+        DEFAULTS     = { tickers: %w[AAPL MSFT GOOGL], method: 'sharpe', risk_free_rate: 0.02, target_return: nil,
+                     risk_metrics: false }.freeze
+        OPTION_TYPES = { tickers: :upcase_list, risk_free_rate: :float, target_return: :float }.freeze
+        DESCRIPTION  = OPTIMIZE_DESCRIPTION
 
         def execute
           print_header 'Portfolio Optimization'
