@@ -5,7 +5,7 @@ Evolve optimal strategy parameters using genetic algorithms.
 ## Synopsis
 
 ```bash
-sqa-cli genetic [OPTIONS]
+sqa genetic [OPTIONS]
 ```
 
 ## Description
@@ -23,10 +23,10 @@ The genetic command uses evolutionary algorithms to optimize trading strategy pa
 
 ```bash
 # Default optimization
-sqa-cli genetic --ticker AAPL
+sqa genetic --ticker AAPL
 
 # Larger population for better results
-sqa-cli genetic --ticker AAPL --population 30 --generations 20
+sqa genetic --ticker AAPL --population 30 --generations 20
 ```
 
 ## See Also

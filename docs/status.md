@@ -121,11 +121,11 @@ The sqa-cli successfully loads and dispatches commands, but integration with the
 **These commands work now**:
 ```bash
 # Show version
-bundle exec ./bin/sqa-cli version
-# Output: sqa-cli version 0.1.0
+bundle exec ./bin/sqa version
+# Output: sqa version 0.1.0
 
 # Show help
-bundle exec ./bin/sqa-cli help
+bundle exec ./bin/sqa help
 # Output: Shows full help with all commands
 
 # Run tests
@@ -154,7 +154,7 @@ bundle exec rake test
 - Commands: lib/sqa/cli/commands/
 - Tests: test/sqa/cli/
 - Sample data: data/stocks/ and data/portfolios/
-- Executable: bin/sqa-cli
+- Executable: bin/sqa
 - Documentation: *.md files in root
 
 ## Summary

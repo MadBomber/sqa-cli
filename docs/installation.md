@@ -36,7 +36,7 @@ cd ../sqa/main && bundle install && cd -
 Ensure the CLI is executable:
 
 ```bash
-chmod +x bin/sqa-cli
+chmod +x bin/sqa
 ```
 
 ### 5. Verify Installation
@@ -45,7 +45,7 @@ Check that everything is working:
 
 ```bash
 # Show version
-bundle exec ./bin/sqa-cli version
+bundle exec ./bin/sqa version
 
 # Run tests
 bundle exec rake test
@@ -53,7 +53,7 @@ bundle exec rake test
 
 You should see:
 ```
-sqa-cli version 0.1.0
+sqa version 0.1.0
 ```
 
 And all tests should pass:
@@ -72,7 +72,7 @@ export PATH="/path/to/sqa-cli/bin:$PATH"
 
 Then you can run:
 ```bash
-sqa-cli version
+sqa version
 ```
 
 ## Troubleshooting
@@ -95,7 +95,7 @@ bundle install
 If you see "Permission denied" when running the CLI:
 
 ```bash
-chmod +x bin/sqa-cli
+chmod +x bin/sqa
 ```
 
 ### Ruby Version Issues

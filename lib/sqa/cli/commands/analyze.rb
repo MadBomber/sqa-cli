@@ -1,222 +1,295 @@
 # frozen_string_literal: true
 
+require 'date'
 require_relative 'base'
+require_relative '../style'
 
 module SQA
   module CLI
     module Commands
-      # Prints FPOP (Future Period Loss/Profit) analysis output. Extracted from
-      # Analyze because this reporting concern only depends on the stock and
-      # the fpop_periods option, not on the rest of the command's state.
+      # FPOP (Future Period Loss/Profit): for each trading day, the worst and
+      # best move over the following N trading days. It describes what
+      # *happened* after a date, so it is hindsight, not a forecast — and the
+      # most recent rows have fewer than N days behind them yet.
       module AnalyzeFpopReport
         module_function
 
-        def analyze_fpop(stock, fpop_periods)
-          puts stock.inspect
+        RECENT_ROWS = 10
+        SETUP_ROWS  = 5
+        SETUP_BAR   = { min_magnitude: 5.0, max_risk: 25.0, directions: [:UP] }.freeze
 
-          dates = stock.df['timestamp'].to_a
-          analysis = SQA::FPOP.fpl_analysis(stock.df['adj_close_price'].to_a, fpop: fpop_periods)
+        # @param prices [Array<Float>] Adjusted closes, oldest first
+        # @param dates [Array] Dates aligned with prices
+        # @param periods [Integer] Trading days to look ahead
+        # @return [Hash] :periods, :recent and :setups (rows from {fpop_row})
+        def fpop_report(prices, dates, periods)
+          analysis = SQA::FPOP.fpl_analysis(prices, fpop: periods)
+          setups   = SQA::FPOP.filter_by_quality(analysis, **SETUP_BAR).last(SETUP_ROWS)
 
-          puts <<~HEREDOC
-
-            FPOP Analysis (#{fpop_periods} days ahead):
-
-          HEREDOC
-
-          print_fpop_recent_entries(analysis, dates)
-          print_fpop_quality_opportunities(analysis, dates)
+          {
+            periods:,
+            recent: fpop_recent_indices(analysis.size).map { |i| fpop_row(analysis[i], i, dates, periods) },
+            setups: setups.map { |i| fpop_row(analysis[i], i, dates, periods) }
+          }
         end
 
-        def print_fpop_recent_entries(analysis, dates)
-          analysis.last(10).each_with_index do |result, idx|
-            actual_idx = analysis.size - 10 + idx
-            timestamp = dates[actual_idx]
-            puts "Index #{actual_idx} (#{timestamp}): #{result[:interpretation]}"
-            print_fpop_direction_line(result)
+        # @return [Range] indices of the last RECENT_ROWS analysis entries
+        def fpop_recent_indices(size) = ([size - RECENT_ROWS, 0].max...size)
+
+        # @param result [Hash] One entry of SQA::FPOP.fpl_analysis
+        # @return [Hash] :date, :direction, :magnitude, :worst, :best, :days_seen
+        def fpop_row(result, index, dates, periods)
+          {
+            date: dates[index].to_s, direction: result[:direction], magnitude: result[:magnitude],
+            worst: result[:min_delta], best: result[:max_delta],
+            days_seen: [periods, dates.size - 1 - index].min
+          }
+        end
+
+        # @param rows [Array<Hash>] FPOP rows
+        # @return [Hash] :up, :down, :neutral counts and :avg magnitude
+        def fpop_tally(rows)
+          counts = rows.map { |row| Style.tone_for(row[:direction]) }.tally
+          avg    = rows.empty? ? 0.0 : rows.sum { |row| row[:magnitude] } / rows.size
+
+          { up: counts.fetch(:up, 0), down: counts.fetch(:down, 0), neutral: counts.fetch(:neutral, 0), avg: }
+        end
+
+        def print_fpop(report)
+          periods = report[:periods]
+          puts Style.bold("What happened next — worst and best move within #{periods} trading days of each date")
+          Style.print_table(%w[Date Outcome Avg Worst Best Days], report[:recent].map { |row| fpop_table_row(row, periods) },
+                            align: %i[left left right right right right])
+          puts "  * fewer than #{periods} trading days have passed since this date, so the row is incomplete." if
+            report[:recent].any? { |row| row[:days_seen] < periods }
+          print_fpop_setups(report[:setups])
+        end
+
+        def fpop_table_row(row, periods)
+          seen = row[:days_seen]
+          days = seen < periods ? "#{seen}*" : seen.to_s
+          [row[:date], Style.mark(Style.tone_for(row[:direction]), row[:direction]),
+           Style.toned_percent(row[:magnitude]), Style.percent(row[:worst]), Style.percent(row[:best]), days]
+        end
+
+        def print_fpop_setups(setups)
+          puts "\n#{Style.bold('Past strong up-moves')} (avg gain ≥ 5%, range ≤ 25%), most recent #{SETUP_ROWS}:"
+          return puts('  none found') if setups.empty?
+
+          setups.reverse_each do |row|
+            puts "  #{Style.mark(:up, row[:date])}  #{Style.toned_percent(row[:magnitude])} avg  " \
+                 "(worst #{Style.percent(row[:worst])}, best #{Style.percent(row[:best])})"
           end
-        end
-
-        def print_fpop_direction_line(result)
-          magnitude = result[:magnitude].round(2)
-          risk = result[:risk].round(2)
-          puts "  Direction: #{result[:direction]}, Magnitude: #{magnitude}%, Risk: #{risk}%"
-        end
-
-        def print_fpop_quality_opportunities(analysis, dates)
-          puts "\nHigh-Quality Opportunities (magnitude ≥ 5%, risk ≤ 25%):"
-          quality_indices = fpop_quality_indices(analysis)
-
-          if quality_indices.empty?
-            puts '  No high-quality opportunities found'
-          else
-            quality_indices.last(5).each do |idx|
-              puts "  Index #{idx} (#{dates[idx]}): #{analysis[idx][:interpretation]}"
-            end
-          end
-        end
-
-        def fpop_quality_indices(analysis)
-          SQA::FPOP.filter_by_quality(
-            analysis,
-            min_magnitude: 5.0,
-            max_risk: 25.0,
-            directions: [:UP]
-          )
         end
       end
 
-      # Prints market-regime detection output. Extracted from Analyze because
-      # this reporting concern only depends on the stock and the regime_window
-      # option, not on the rest of the command's state.
+      # Market regime (bull / bear / sideways) now, and how it has changed.
       module AnalyzeRegimeReport
         module_function
 
-        def analyze_regime(stock, regime_window)
-          regime = SQA::MarketRegime.detect(stock, window: regime_window)
-          print_current_regime(regime)
-          print_regime_history(stock, regime_window)
+        HISTORY_ROWS = 5
+
+        # @return [Hash] :current (SQA::MarketRegime.detect) and :history rows
+        def regime_report(stock, dates, window)
+          history = SQA::MarketRegime.detect_history(stock, window:).last(HISTORY_ROWS)
+
+          { window:, current: SQA::MarketRegime.detect(stock, window:), history: regime_history_rows(history, dates) }
         end
 
-        def print_current_regime(regime)
-          strength_str = numeric_or_upcased(regime[:strength]) { |v| v.round(2).to_s }
-          trend_str = numeric_or_upcased(regime[:trend]) { |v| "#{v.round(2)}%" }
-
-          puts <<~HEREDOC
-
-            Current Market Regime:
-              Type: #{regime[:type].to_s.upcase}
-              Volatility: #{regime[:volatility].to_s.upcase}
-              Strength: #{strength_str}
-              Trend: #{trend_str}
-          HEREDOC
-        end
-
-        def numeric_or_upcased(value)
-          value.is_a?(Numeric) ? yield(value) : value.to_s.upcase
-        end
-
-        def print_regime_history(stock, regime_window)
-          puts "\nRecent Regime Changes:"
-          history = SQA::MarketRegime.detect_history(stock, window: regime_window)
-          history.last(5).each do |r|
-            puts "  #{r[:type].to_s.upcase.ljust(10)} - #{r[:duration]} days (ended #{r[:end_date]})"
+        # @param history [Array<Hash>] SQA::MarketRegime.detect_history entries
+        # @return [Array<Hash>] :type, :from, :to, :days — newest first
+        def regime_history_rows(history, dates)
+          history.reverse.map do |r|
+            { type: r[:type], from: dates[r[:start_index]].to_s, to: dates[r[:end_index]].to_s, days: r[:duration] }
           end
+        end
+
+        # @return [String] e.g. "price -4.30% vs its 60-day average · MODERATE strength · HIGH volatility"
+        def regime_detail(current, window)
+          parts = []
+          parts << "price #{Style.percent(current[:trend_score])} vs its #{window}-day average" if current[:trend_score]
+          parts << "#{current[:strength].to_s.upcase} strength" if current[:strength]
+          parts << "#{current[:volatility].to_s.upcase} volatility" if current[:volatility]
+          parts.join(' · ')
+        end
+
+        def print_regime(report)
+          current = report[:current]
+          label   = Style.mark(Style.tone_for(current[:type]), current[:type].to_s.upcase)
+          puts "#{Style.bold('Now:')} #{label}  #{regime_detail(current, report[:window])}"
+          puts "\n#{Style.bold('Recent regimes')} (newest first):"
+          Style.print_table(%w[Regime From To Days], report[:history].map { |row| regime_table_row(row) },
+                            align: %i[left left left right])
+        end
+
+        def regime_table_row(row)
+          [Style.mark(Style.tone_for(row[:type]), row[:type].to_s.upcase), row[:from], row[:to], row[:days]]
         end
       end
 
-      # Prints seasonal-pattern analysis output. Extracted from Analyze because
-      # this reporting concern only depends on the stock, not on the rest of
-      # the command's state.
+      # Average daily return by calendar month and quarter.
       module AnalyzeSeasonalReport
         module_function
 
-        def analyze_seasonal(stock)
-          seasonal = SQA::SeasonalAnalyzer.analyze(stock)
-
-          print_seasonal_summary(seasonal)
-          print_monthly_returns(seasonal)
-          print_quarterly_returns(seasonal)
+        # @param last_date [#to_s] The newest date in the data; marks the current month
+        # @return [Hash] SQA::SeasonalAnalyzer.analyze plus :current_month
+        def seasonal_report(stock, last_date)
+          SQA::SeasonalAnalyzer.analyze(stock).merge(current_month: Date.parse(last_date.to_s).month)
         end
 
-        def print_seasonal_summary(seasonal)
-          puts <<~HEREDOC
+        # @return [Symbol] :best, :worst or :middle
+        def month_rank(seasonal, month)
+          return :best if seasonal[:best_months].include?(month)
+          return :worst if seasonal[:worst_months].include?(month)
 
-            Seasonal Performance:
-              Best Months: #{seasonal[:best_months].map { |m| Date::MONTHNAMES[m] }.join(', ')}
-              Worst Months: #{seasonal[:worst_months].map { |m| Date::MONTHNAMES[m] }.join(', ')}
-              Best Quarters: Q#{seasonal[:best_quarters].join(', Q')}
-              Worst Quarters: Q#{seasonal[:worst_quarters].join(', Q')}
-              Has Seasonal Pattern: #{seasonal[:has_seasonal_pattern] ? 'YES' : 'NO'}
-          HEREDOC
+          :middle
         end
 
-        def print_monthly_returns(seasonal)
-          puts "\nMonthly Average Returns:"
-          seasonal[:monthly_returns].sort_by { |m, _| m }.each do |month, stats|
-            month_name = Date::MONTHNAMES[month].ljust(10)
-            puts "  #{month_name}: #{signed_percent(stats[:avg_return])}% (#{stats[:count]} samples)"
+        def print_seasonal(seasonal)
+          pattern = seasonal[:has_seasonal_pattern] ? 'YES' : 'NO — the months differ too little to rely on'
+          puts "#{Style.bold('Seasonal pattern:')} #{pattern}"
+          puts "\n#{Style.bold('Average daily return by month')} (▶ = current month):"
+          Style.print_table(['', 'Month', 'Avg / day', 'Up days', 'Samples'], monthly_rows(seasonal),
+                            align: %i[left left right right right])
+          puts "\n#{Style.bold('By quarter:')}  #{quarter_line(seasonal[:quarterly_returns])}"
+        end
+
+        def monthly_rows(seasonal)
+          seasonal[:monthly_returns].sort.map do |month, stats|
+            [month == seasonal[:current_month] ? '▶' : '', month_label(seasonal, month),
+             Style.toned_percent(stats[:avg_return]), up_days(stats), stats[:count]]
           end
         end
 
-        def print_quarterly_returns(seasonal)
-          puts "\nQuarterly Average Returns:"
-          seasonal[:quarterly_returns].sort_by { |q, _| q }.each do |quarter, stats|
-            puts "  Q#{quarter}: #{signed_percent(stats[:avg_return])}% (#{stats[:count]} samples)"
+        def month_label(seasonal, month)
+          name = Date::MONTHNAMES[month]
+          case month_rank(seasonal, month)
+          when :best then "#{name} (best)"
+          when :worst then "#{name} (worst)"
+          else name
           end
         end
 
-        def signed_percent(value)
-          avg_return = value.round(2)
-          sign = avg_return >= 0 ? '+' : ''
-          "#{sign}#{avg_return}"
+        # @return [String] share of the month's days that closed up, e.g. "54%"
+        def up_days(stats)
+          return '-' unless stats[:positive_days] && stats[:count].to_i.positive?
+
+          "#{(stats[:positive_days] * 100.0 / stats[:count]).round}%"
+        end
+
+        def quarter_line(quarterly)
+          quarterly.sort.map { |q, stats| "Q#{q} #{Style.toned_percent(stats[:avg_return])}" }.join('   ')
         end
       end
 
-      ANALYZE_BANNER_TEXT = <<~BANNER
-        Usage: sqa-cli analyze [options]
+      # The few lines worth reading first, one per analysis that ran.
+      module AnalyzeSummary
+        module_function
 
+        LABEL_WIDTH = 15
+
+        # @param results [Hash] :fpop / :regime / :seasonal reports, any subset
+        # @return [Array<Array(Symbol, String, String)>] [tone, label, text] lines
+        def summary_lines(results)
+          [
+            (regime_summary(results[:regime]) if results[:regime]),
+            (fpop_summary(results[:fpop]) if results[:fpop]),
+            (seasonal_summary(results[:seasonal]) if results[:seasonal])
+          ].compact
+        end
+
+        def regime_summary(report)
+          current = report[:current]
+          [Style.tone_for(current[:type]), 'Trend now',
+           "#{current[:type].to_s.upcase} · #{AnalyzeRegimeReport.regime_detail(current, report[:window])}"]
+        end
+
+        def fpop_summary(report)
+          tally = AnalyzeFpopReport.fpop_tally(report[:recent])
+          tone  = majority_tone(tally)
+          text  = "after the last #{report[:recent].size} sessions: #{tally[:down]} fell, #{tally[:neutral]} mixed, " \
+                  "#{tally[:up]} rose (avg #{Style.percent(tally[:avg])})#{incomplete_note(report)}"
+          [tone, 'Recent moves', text]
+        end
+
+        # @return [String] e.g. " · 9 still incomplete", or "" when every row is complete
+        def incomplete_note(report)
+          count = report[:recent].count { |row| row[:days_seen] < report[:periods] }
+          count.zero? ? '' : " · #{count} still incomplete"
+        end
+
+        # @return [Symbol] :up or :down when one side outnumbers the other, else :neutral
+        def majority_tone(tally)
+          return :down if tally[:down] > tally[:up]
+          return :up if tally[:up] > tally[:down]
+
+          :neutral
+        end
+
+        def seasonal_summary(seasonal)
+          month = seasonal[:current_month]
+          avg   = seasonal.dig(:monthly_returns, month, :avg_return).to_f
+          rank  = AnalyzeSeasonalReport.month_rank(seasonal, month)
+          tone  = seasonal[:has_seasonal_pattern] ? Style.tone_of(avg) : :neutral
+          text  = "#{Date::MONTHNAMES[month]} averages #{Style.percent(avg)}/day" \
+                  "#{" (one of the #{rank} months)" unless rank == :middle}" \
+                  "#{' · no reliable seasonal pattern' unless seasonal[:has_seasonal_pattern]}"
+          [tone, 'Seasonality', text]
+        end
+
+        # @return [String] e.g. "NVDA · 3,027 trading days · 2014-11-24 → 2026-12-08"
+        def data_line(ticker, dates)
+          count = dates.size.to_s.reverse.scan(/\d{1,3}/).join(',').reverse
+          "#{ticker} · #{count} trading days · #{dates.first} → #{dates.last}"
+        end
+
+        def print_summary(results)
+          puts Style.heading('SUMMARY')
+          summary_lines(results).each do |tone, label, text|
+            puts "  #{Style.mark(tone, label.ljust(LABEL_WIDTH))} #{text}"
+          end
+        end
+      end
+
+      ANALYZE_DESCRIPTION = <<~TEXT
         Analyze stocks using various methods:
           - fpop:     Future Period Loss/Profit analysis
           - regime:   Market regime detection (bull/bear/sideways)
           - seasonal: Seasonal pattern analysis
           - all:      Run all analyses
+      TEXT
 
-        Options:
-      BANNER
-
-      # Analyze command - Run various stock analysis methods
+      # Analyze command - Run various stock analysis methods.
+      #
+      # All the analyses run first; the output is then a short summary
+      # followed by one section of detail per analysis.
       class Analyze < Base
         include AnalyzeFpopReport
         include AnalyzeRegimeReport
         include AnalyzeSeasonalReport
+        include AnalyzeSummary
 
         METHODS = %w[fpop regime seasonal all].freeze
+        # key => [section title, builder method, printer method]
+        SECTIONS = {
+          regime:   ['Market Regime', :build_regime, :print_regime],
+          fpop:     ['FPOP — Future Period Loss/Profit (hindsight, not a forecast)', :build_fpop, :print_fpop],
+          seasonal: ['Seasonal Pattern', :build_seasonal, :print_seasonal]
+        }.freeze
 
-        private
-
-        def default_options
-          super.merge(
-            ticker: 'AAPL',
-            methods: ['all'],
-            fpop_periods: 10,
-            regime_window: 60
-          )
-        end
-
-        def add_command_options(opts)
-          opts.on('-t', '--ticker SYMBOL', 'Stock ticker symbol (default: AAPL)') do |ticker|
-            @options[:ticker] = ticker.upcase
-          end
-
-          opts.on('-m', '--methods METHODS', Array, 'Analysis methods (comma-separated):',
-                  "  #{METHODS.join(', ')}") do |methods|
-            @options[:methods] = methods.map(&:downcase)
-          end
-
-          add_window_options(opts)
-        end
-
-        def add_window_options(opts)
-          opts.on('--fpop-periods DAYS', Integer, 'FPOP analysis periods (default: 10)') do |periods|
-            @options[:fpop_periods] = periods
-          end
-
-          opts.on('--regime-window DAYS', Integer, 'Regime detection window (default: 60)') do |window|
-            @options[:regime_window] = window
-          end
-        end
-
-        def banner
-          ANALYZE_BANNER_TEXT
-        end
-
-        public
+        DEFAULTS     = { methods: ['all'], fpop_periods: 10, regime_window: 60 }.freeze
+        OPTION_TYPES = { methods: :downcase_list, fpop_periods: :integer, regime_window: :integer }.freeze
+        DESCRIPTION  = ANALYZE_DESCRIPTION
 
         def execute
-          stock = load_stock
-          print_header "Analyzing #{@options[:ticker]}"
+          stock   = load_stock
+          dates   = stock.df['timestamp'].to_a
+          results = collect_results(stock, dates)
 
-          resolved_methods.each { |method| run_analysis_method(method, stock) }
+          print_header data_line(@options[:ticker], dates)
+          print_summary(results)
+          results.each_key { |key| print_details(key, results[key]) }
+          puts "\nEducational analysis only — not trading advice."
         end
 
         private
@@ -225,28 +298,22 @@ module SQA
           @options[:methods].include?('all') ? %w[fpop regime seasonal] : @options[:methods]
         end
 
-        def run_analysis_method(method, stock)
-          case method
-          when 'fpop' then run_fpop_analysis(stock)
-          when 'regime' then run_regime_analysis(stock)
-          when 'seasonal' then run_seasonal_analysis(stock)
-          else puts "Unknown analysis method: #{method}"
-          end
+        # @return [Hash{Symbol => Hash}] report per method, in SECTIONS order
+        def collect_results(stock, dates)
+          wanted = resolved_methods
+          (wanted - METHODS).each { |method| warn "Unknown analysis method: #{method}" }
+          SECTIONS.select { |key, _| wanted.include?(key.to_s) }
+                  .to_h { |key, (_, builder, _)| [key, send(builder, stock, dates)] }
         end
 
-        def run_fpop_analysis(stock)
-          print_section 'FPL (Future Period Loss/Profit) Analysis'
-          analyze_fpop(stock, @options[:fpop_periods])
-        end
+        def build_fpop(stock, dates) = fpop_report(stock.df['adj_close_price'].to_a, dates, @options[:fpop_periods])
+        def build_regime(stock, dates) = regime_report(stock, dates, @options[:regime_window])
+        def build_seasonal(stock, dates) = seasonal_report(stock, dates.last)
 
-        def run_regime_analysis(stock)
-          print_section 'Market Regime Detection'
-          analyze_regime(stock, @options[:regime_window])
-        end
-
-        def run_seasonal_analysis(stock)
-          print_section 'Seasonal Pattern Analysis'
-          analyze_seasonal(stock)
+        def print_details(key, report)
+          title, _, printer = SECTIONS.fetch(key)
+          print_section title
+          send(printer, report)
         end
       end
     end

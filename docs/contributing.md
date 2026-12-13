@@ -49,7 +49,7 @@ Edit files in your feature branch:
 vim lib/sqa/cli/commands/my_command.rb
 
 # Test your changes
-bundle exec ./bin/sqa-cli my-command --help
+bundle exec ./bin/sqa my-command --help
 ```
 
 ### 2. Write Tests
@@ -242,46 +242,27 @@ mkdocs serve
 
 Complete walkthrough for adding a new command:
 
-### 1. Create Command File
+### 1. Create Command Class
+
+A command takes an options hash and does its work in `execute`.
 
 ```ruby
-# lib/sqa/cli/commands/mycommand.rb
+# lib/sqa/cli/commands/my_command.rb
+require_relative 'base'
+
 module SQA
   module CLI
     module Commands
-      class Mycommand < Base
+      class MyCommand < Base
+        DEFAULTS     = { my_option: 'default' }.freeze
+        OPTION_TYPES = {}.freeze # e.g. { count: :integer, names: :list }
+        DESCRIPTION  = <<~TEXT
+          Description of what this command does.
+        TEXT
+
         def execute
-          stock = load_stock
-          result = perform_analysis(stock)
-          print_results(result)
-        end
-
-        private
-
-        def default_options
-          super.merge(
-            my_option: 'default'
-          )
-        end
-
-        def add_command_options(opts)
-          opts.on('--my-option VALUE', 'My custom option') do |value|
-            @options[:my_option] = value
-          end
-        end
-
-        def banner
-          <<~BANNER
-            Usage: sqa-cli mycommand [options]
-
-            Description of what this command does.
-
-            Options:
-          BANNER
-        end
-
-        def perform_analysis(stock)
-          # Implementation
+          print_header 'My Command'
+          # Your command logic here; options are in @options
         end
       end
     end
@@ -289,19 +270,18 @@ module SQA
 end
 ```
 
-### 2. Register in Dispatcher
+### 2. Declare It in the Thor App
+
+Thor owns option parsing, help and dispatch. `opt` takes its default from the class's `DEFAULTS`.
 
 ```ruby
-# lib/sqa/cli/dispatcher.rb
-COMMANDS = %w[help version analyze backtest ... mycommand]
+# lib/sqa/cli/app.rb
+require_relative 'commands/my_command'
 
-def execute
-  # ...
-  when 'mycommand'
-    require_relative 'commands/mycommand'
-    Commands::Mycommand.new(args).execute
-  # ...
-end
+desc 'my_command', 'One-line summary shown in the command list'
+long_desc Commands::MyCommand::DESCRIPTION, wrap: false
+opt Commands::MyCommand, :my_option, type: :string, banner: 'VALUE', desc: 'Description'
+def my_command = run_command(Commands::MyCommand)
 ```
 
 ### 3. Add Tests
@@ -315,8 +295,8 @@ class SQA::CLI::MycommandTest < Minitest::Test
     # Test implementation
   end
 
-  def test_option_parsing
-    command = SQA::CLI::Commands::Mycommand.new(['--my-option', 'value'])
+  def test_options
+    command = SQA::CLI::Commands::MyCommand.new(my_option: 'value')
     assert_equal 'value', command.options[:my_option]
   end
 end
@@ -334,7 +314,7 @@ Description of the command.
 ## Usage
 
 \`\`\`bash
-sqa-cli mycommand [options]
+sqa mycommand [options]
 \`\`\`
 
 ## Options
@@ -344,7 +324,7 @@ sqa-cli mycommand [options]
 ## Examples
 
 \`\`\`bash
-sqa-cli mycommand --my-option value
+sqa mycommand --my-option value
 \`\`\`
 ```
 
@@ -486,7 +466,7 @@ end
 Test with sample data:
 
 ```bash
-bundle exec ./bin/sqa-cli analyze --ticker AAPL --methods all
+bundle exec ./bin/sqa analyze --ticker AAPL --methods all
 ```
 
 ### Iterative Development

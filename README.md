@@ -69,7 +69,7 @@ bundle install
 ## Usage
 
 ```bash
-sqa-cli <command> [options]
+sqa <command> [options]
 ```
 
 ### Available Commands
@@ -77,6 +77,10 @@ sqa-cli <command> [options]
 **Core Commands:**
 - `help` - Show help message
 - `version` - Show version information
+
+**Chart Commands** (via [sqa-chart](https://github.com/MadBomber/sqa-chart)):
+- `chart` - Draw a price chart inline in iTerm2 (needs `vl-convert` and `imgcat`)
+- `dashboard` - Write an interactive HTML dashboard and open it in the browser
 
 **Analysis Commands:**
 - `analyze` - Run various analysis methods (FPOP, regime, seasonal)
@@ -91,38 +95,44 @@ sqa-cli <command> [options]
 
 ```bash
 # Show version
-sqa-cli version
-sqa-cli --version
-sqa-cli -v
+sqa version
+sqa --version
+sqa -v
 
 # Show help
-sqa-cli help
-sqa-cli --help
-sqa-cli -h
+sqa help
+sqa --help
+sqa -h
+
+# Charts
+sqa chart -t IBM                        # candlesticks + SMA 20/50, inline in iTerm2
+sqa dashboard -t NVDA                   # interactive dashboard of the last year vs SPY, in the browser
+sqa dashboard -t KO -d 1095 -p spy,pep  # three years, two peers
+sqa dashboard -t IBM --no-open -o ibm.html
 
 # Run stock analysis
-sqa-cli analyze --ticker AAPL --methods all
-sqa-cli analyze --ticker MSFT --methods fpop,regime
+sqa analyze --ticker AAPL --methods all
+sqa analyze --ticker MSFT --methods fpop,regime
 
 # Backtest strategies
-sqa-cli backtest --ticker AAPL --strategy RSI
-sqa-cli backtest --ticker GOOGL --compare
+sqa backtest --ticker AAPL --strategy RSI
+sqa backtest --ticker GOOGL --compare
 
 # Discover patterns
-sqa-cli pattern --ticker AAPL --min-gain 10
-sqa-cli pattern --ticker TSLA --min-gain 15 --generate
+sqa pattern --ticker AAPL --min-gain 10
+sqa pattern --ticker TSLA --min-gain 15 --generate
 
 # Genetic programming
-sqa-cli genetic --ticker AAPL --population 30 --generations 20
+sqa genetic --ticker AAPL --population 30 --generations 20
 
 # Knowledge-based strategy
-sqa-cli kbs --ticker AAPL --rules default --backtest
+sqa kbs --ticker AAPL --rules default --backtest
 
 # Real-time streaming simulation
-sqa-cli stream --ticker AAPL --strategies RSI,MACD
+sqa stream --ticker AAPL --strategies RSI,MACD
 
 # Portfolio optimization
-sqa-cli optimize --tickers AAPL,MSFT,GOOGL --method sharpe
+sqa optimize --tickers AAPL,MSFT,GOOGL --method sharpe
 ```
 
 ## Development
@@ -185,13 +195,13 @@ This CLI follows a command-based architecture inspired by modern CLI tools:
 ```
 sqa-cli/
 ├── bin/
-│   └── sqa-cli                      # Executable entry point
+│   └── sqa                          # Executable entry point
 ├── lib/
 │   ├── sqa.rb                       # Main module loader
 │   └── sqa/
 │       └── cli/
 │           ├── version.rb           # Version constant
-│           ├── dispatcher.rb        # Command dispatcher
+│           ├── app.rb               # Thor application (options, help, dispatch)
 │           └── commands/
 │               ├── base.rb          # Base command class
 │               ├── analyze.rb       # Stock analysis
@@ -206,7 +216,9 @@ sqa-cli/
 │   └── sqa/
 │       └── cli/
 │           ├── version_test.rb
-│           └── dispatcher_test.rb
+│           ├── app_test.rb
+│           └── commands/
+│               └── base_test.rb
 ├── Gemfile                          # Dependencies
 ├── Rakefile                         # Rake tasks
 └── README.md                        # This file
@@ -214,35 +226,31 @@ sqa-cli/
 
 ### Key Components
 
-- **Dispatcher**: Routes commands to their respective handlers
-- **Commands::Base**: Base class for all commands with common functionality
+- **App**: The [Thor](https://github.com/rails/thor) application. Declares every command's options and help, and dispatches to a command class
+- **Commands::Base**: Base class for the command classes; merges defaults into the parsed options and holds shared output helpers
 - **DebugMe Integration**: Built-in debugging support using debug_me gem
 
 ### Adding New Commands
 
-1. Create a command file in `lib/sqa/cli/commands/`:
+1. Create a command class in `lib/sqa/cli/commands/`. It takes an options hash, so it can be built and run directly in a test:
 
 ```ruby
 # lib/sqa/cli/commands/my_command.rb
+require_relative 'base'
+
 module SQA
   module CLI
     module Commands
       class MyCommand < Base
+        DEFAULTS     = { my_option: 'default' }.freeze
+        OPTION_TYPES = {}.freeze # e.g. { count: :integer, names: :list }
+        DESCRIPTION  = <<~TEXT
+          Description of what this command does.
+        TEXT
+
         def execute
-          print_header "My Command"
-          # Your command logic here
-        end
-
-        private
-
-        def add_command_options(opts)
-          opts.on('--my-option VALUE', 'Description') do |value|
-            @options[:my_option] = value
-          end
-        end
-
-        def banner
-          "Usage: sqa-cli my_command [options]"
+          print_header 'My Command'
+          # Your command logic here; options are in @options
         end
       end
     end
@@ -250,9 +258,19 @@ module SQA
 end
 ```
 
-2. Add the command name to `COMMANDS` array in `lib/sqa/cli/dispatcher.rb`
+2. Declare it in the Thor app. `opt` takes its default from the class's `DEFAULTS`:
 
-3. The command is now available: `sqa-cli my_command --help`
+```ruby
+# lib/sqa/cli/app.rb
+require_relative 'commands/my_command'
+
+desc 'my_command', 'One-line summary shown in the command list'
+long_desc Commands::MyCommand::DESCRIPTION, wrap: false
+opt Commands::MyCommand, :my_option, type: :string, banner: 'VALUE', desc: 'Description'
+def my_command = run_command(Commands::MyCommand)
+```
+
+3. The command is now available: `sqa my_command --help`
 
 ## Documentation
 

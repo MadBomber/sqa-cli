@@ -113,9 +113,9 @@ bundle exec rake test
 bundle exec rake test
 
 # Manual smoke test
-bundle exec sqa-cli show -t AAPL
-bundle exec sqa-cli backtest -t AAPL -s RSI
-bundle exec sqa-cli analyze -t AAPL
+bundle exec sqa show -t AAPL
+bundle exec sqa backtest -t AAPL -s RSI
+bundle exec sqa analyze -t AAPL
 ```
 
 ### With Updated SQA (Integration Test)
@@ -126,7 +126,7 @@ rake install
 
 # Test sqa-cli with updated SQA
 cd /path/to/sqa-cli
-bundle exec sqa-cli show -t AAPL
+bundle exec sqa show -t AAPL
 ```
 
 ---

@@ -5,7 +5,7 @@ The `analyze` command runs various analysis methods on stock data to identify tr
 ## Synopsis
 
 ```bash
-sqa-cli analyze [OPTIONS]
+sqa analyze [OPTIONS]
 ```
 
 ## Description
@@ -112,7 +112,7 @@ Seasonal Pattern Analysis:
 ### Run All Analyses
 
 ```bash
-sqa-cli analyze --ticker AAPL --methods all
+sqa analyze --ticker AAPL --methods all
 ```
 
 Runs FPOP, regime detection, and seasonal analysis on AAPL.
@@ -120,7 +120,7 @@ Runs FPOP, regime detection, and seasonal analysis on AAPL.
 ### Run Specific Methods
 
 ```bash
-sqa-cli analyze --ticker MSFT --methods fpop,regime
+sqa analyze --ticker MSFT --methods fpop,regime
 ```
 
 Runs only FPOP and regime detection on MSFT.
@@ -128,7 +128,7 @@ Runs only FPOP and regime detection on MSFT.
 ### Single Method Analysis
 
 ```bash
-sqa-cli analyze --ticker GOOGL --methods seasonal
+sqa analyze --ticker GOOGL --methods seasonal
 ```
 
 Runs only seasonal analysis on GOOGL.
@@ -136,7 +136,7 @@ Runs only seasonal analysis on GOOGL.
 ### Custom FPOP Periods
 
 ```bash
-sqa-cli analyze --ticker TSLA --methods fpop --fpop-periods 15
+sqa analyze --ticker TSLA --methods fpop --fpop-periods 15
 ```
 
 Uses 15-day periods instead of default 10 days for FPOP analysis.
@@ -144,7 +144,7 @@ Uses 15-day periods instead of default 10 days for FPOP analysis.
 ### Custom Regime Window
 
 ```bash
-sqa-cli analyze --ticker AAPL --methods regime --regime-window 90
+sqa analyze --ticker AAPL --methods regime --regime-window 90
 ```
 
 Uses 90-day moving window for regime detection (default is 60).
@@ -152,7 +152,7 @@ Uses 90-day moving window for regime detection (default is 60).
 ### Verbose Output
 
 ```bash
-sqa-cli analyze --ticker AAPL --methods all --verbose
+sqa analyze --ticker AAPL --methods all --verbose
 ```
 
 Shows detailed processing information and intermediate results.
@@ -165,7 +165,7 @@ When first evaluating a stock:
 
 ```bash
 # Get comprehensive analysis
-sqa-cli analyze --ticker AAPL --methods all --verbose
+sqa analyze --ticker AAPL --methods all --verbose
 
 # Review all three perspectives:
 # 1. FPOP for entry/exit points
@@ -179,10 +179,10 @@ When developing a trading strategy:
 
 ```bash
 # Identify inflection points
-sqa-cli analyze --ticker AAPL --methods fpop --fpop-periods 10
+sqa analyze --ticker AAPL --methods fpop --fpop-periods 10
 
 # Then use pattern discovery to find rules
-sqa-cli pattern --ticker AAPL --min-gain 10
+sqa pattern --ticker AAPL --min-gain 10
 ```
 
 ### Market Timing
@@ -191,10 +191,10 @@ For timing entries:
 
 ```bash
 # Check current regime
-sqa-cli analyze --ticker AAPL --methods regime
+sqa analyze --ticker AAPL --methods regime
 
 # Check if current month is favorable
-sqa-cli analyze --ticker AAPL --methods seasonal
+sqa analyze --ticker AAPL --methods seasonal
 ```
 
 ## Tips and Best Practices

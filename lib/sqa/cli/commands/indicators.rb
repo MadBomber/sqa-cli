@@ -7,29 +7,6 @@ module SQA
     module Commands
       # Indicators command - Display all available TA-Lib indicators
       class Indicators < Base
-        # Ruby built-in and helper methods to exclude when listing SQAI's TA-Lib indicators
-        EXCLUDED_METHODS = %i[
-          alias_method ancestors attr attr_accessor attr_reader attr_writer
-          autoload autoload? available? check_available!
-          class class_eval class_exec class_variable_defined? class_variable_get
-          class_variable_set class_variables clone const_defined? const_get
-          const_missing const_set constants define_method define_singleton_method
-          deprecate_constant dup enum_for eql? equal? extend freeze
-          frozen? hash include include? included_modules inspect instance_eval
-          instance_exec instance_method instance_methods instance_of? instance_variable_defined?
-          instance_variable_get instance_variable_set instance_variables is_a? itself
-          kind_of? method method_defined? methods module_eval module_exec name
-          new nil? object_id prepend private_class_method private_constant
-          private_instance_methods private_method_defined? private_methods protected_instance_methods
-          protected_method_defined? protected_methods public_class_method public_constant
-          public_instance_method public_instance_methods public_method public_method_defined?
-          public_methods public_send remove_class_variable remove_instance_variable
-          remove_method respond_to? send singleton_class singleton_method singleton_methods
-          taint tainted? tap then to_enum to_s trust untaint untrust untrusted?
-          yield_self __id__ __send__ ai amazing_print awesome_inspect
-        ].freeze
-        private_constant :EXCLUDED_METHODS
-
         # Category name => matcher. A matcher is either a Set of indicator names,
         # or a callable that receives the indicator name (String) and returns truthy/falsy.
         CATEGORY_MATCHERS = {
@@ -51,31 +28,11 @@ module SQA
         }.freeze
         private_constant :CATEGORY_MATCHERS
 
-        private
-
-        def default_options
-          super.merge(
-            grouped: false
-          )
-        end
-
-        def add_command_options(opts)
-          opts.on('-g', '--grouped', 'Group indicators by category') do
-            @options[:grouped] = true
-          end
-        end
-
-        def banner
-          <<~BANNER
-            Usage: sqa-cli indicators [options]
-
-            Display all available TA-Lib indicators from the sqa-tai gem.
-
-            Options:
-          BANNER
-        end
-
-        public
+        DEFAULTS     = { grouped: false }.freeze
+        OPTION_TYPES = {}.freeze
+        DESCRIPTION  = <<~TEXT
+          Display all available TA-Lib indicators from the sqa-tai gem.
+        TEXT
 
         def execute
           print_header 'Available TA-Lib Indicators'
@@ -91,9 +48,14 @@ module SQA
 
         private
 
+        # SQAI gets its indicators by extending the SQA::TAI::* category
+        # modules, so they are those modules' methods, not SQAI.methods(false).
+        def indicator_modules
+          SQAI.singleton_class.included_modules.select { |mod| mod.name.to_s.start_with?('SQA::TAI::') }
+        end
+
         def available_indicators
-          # Get all SQAI methods that are likely indicators
-          SQAI.methods(false).reject { |m| EXCLUDED_METHODS.include?(m) }.sort
+          indicator_modules.flat_map { |mod| mod.instance_methods(false) }.uniq.sort
         end
 
         def display_flat_list(indicators)
@@ -104,7 +66,7 @@ module SQA
             puts "  #{slice.join(', ')}"
           end
 
-          puts "\nUse 'sqa-cli indicators --grouped' to see indicators organized by category."
+          puts "\nUse 'sqa indicators --grouped' to see indicators organized by category."
         end
 
         def display_grouped_indicators(indicators)

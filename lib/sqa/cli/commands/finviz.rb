@@ -14,33 +14,15 @@ module SQA
         CSV_HEADERS = %w[rank ticker company sector industry country market_cap pe price change_percent
                          volume].freeze
 
-        private
+        # Finviz is scraped directly; nothing here needs the sqa gem.
+        def self.uses_sqa? = false
 
-        def default_options
-          super.merge(direction: :gainers, limit: 20, csv: nil)
-        end
-
-        def add_command_options(opts)
-          opts.on('-g', '--gainers', 'Show top gaining stocks (default)') { @options[:direction] = :gainers }
-          opts.on('-l', '--losers', 'Show top losing stocks') { @options[:direction] = :losers }
-          opts.on('-n', '--limit COUNT', Integer, 'Number of stocks to show (default: 20)') do |count|
-            @options[:limit] = count
-          end
-          opts.on('--csv FILE', 'Save results to CSV file') { |file| @options[:csv] = file }
-        end
-
-        def banner
-          <<~BANNER
-            Usage: sqa-cli finviz [options]
-
-            Display today's top gaining or losing stocks, scraped from Finviz's
-            free screener (https://finviz.com/screener.ashx).
-
-            Options:
-          BANNER
-        end
-
-        public
+        DEFAULTS     = { gainers: false, losers: false, limit: 20, csv: nil }.freeze
+        OPTION_TYPES = { limit: :integer }.freeze
+        DESCRIPTION  = <<~TEXT
+          Display today's top gaining or losing stocks, scraped from Finviz's
+          free screener (https://finviz.com/screener.ashx).
+        TEXT
 
         def execute
           rows = fetch_rows
@@ -61,7 +43,7 @@ module SQA
         end
 
         def losers?
-          @options[:direction] == :losers
+          @options[:losers]
         end
 
         def title

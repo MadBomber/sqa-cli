@@ -1,0 +1,27 @@
+#!/usr/bin/env ruby
+# frozen_string_literal: true
+
+# Activate the checkout's bundle before anything else is required; a no-op
+# when this is the installed gem's executable. See SQA::CLI::LaunchBundle.
+require_relative '../lib/sqa/cli/launch_bundle'
+SQA::CLI::LaunchBundle.activate!(File.expand_path('..', __dir__))
+
+require 'debug_me'
+
+class Object
+  include DebugMe
+end
+
+# SQA CLI - Simple Qualitative Analysis Command Line Interface
+#
+# A unified interface for financial market analysis using the SQA gem,
+# built on Thor. Run `sqa help` for the command list and
+# `sqa help COMMAND` for a command's options.
+#
+# The app is required directly (not through lib/sqa-cli.rb) so that the
+# sqa gem is only loaded by the commands that need it; `help`, `version`
+# and `finviz` start without it.
+
+require_relative '../lib/sqa/cli/app'
+
+SQA::CLI::App.start(ARGV)

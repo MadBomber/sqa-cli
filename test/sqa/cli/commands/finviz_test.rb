@@ -2,7 +2,6 @@
 
 require 'test_helper'
 require 'webmock/minitest'
-require 'sqa/cli/commands/finviz'
 require 'tmpdir'
 
 module SQA
@@ -12,7 +11,7 @@ module SQA
         def test_execute_prints_gainers_table_by_default
           stub_finviz_request('ta_topgainers', fixture('finviz_gainers.html'))
 
-          output = capture_io { Finviz.new([]).execute }.join
+          output = capture_io { Finviz.new.execute }.join
 
           assert_match(/Top 20 Gainers/, output)
           assert_match(/LHSW/, output)
@@ -21,7 +20,7 @@ module SQA
         def test_execute_prints_losers_table_with_flag
           stub_finviz_request('ta_toplosers', fixture('finviz_losers.html'))
 
-          output = capture_io { Finviz.new(['--losers']).execute }.join
+          output = capture_io { Finviz.new(losers: true).execute }.join
 
           assert_match(/Top 20 Losers/, output)
           assert_match(/MVO/, output)
@@ -30,7 +29,7 @@ module SQA
         def test_execute_respects_limit_option
           stub_finviz_request('ta_topgainers', fixture('finviz_gainers.html'))
 
-          output = capture_io { Finviz.new(['--limit', '1']).execute }.join
+          output = capture_io { Finviz.new(limit: 1).execute }.join
 
           assert_match(/LHSW/, output)
           refute_match(/FXHO/, output)
@@ -42,7 +41,7 @@ module SQA
           Dir.mktmpdir do |dir|
             csv_path = File.join(dir, 'gainers.csv')
 
-            capture_io { Finviz.new(['--csv', csv_path]).execute }
+            capture_io { Finviz.new(csv: csv_path).execute }
 
             csv_content = File.read(csv_path)
             assert_match(/LHSW/, csv_content)

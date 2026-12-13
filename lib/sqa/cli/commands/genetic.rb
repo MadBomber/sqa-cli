@@ -14,11 +14,10 @@ module SQA
         module_function
 
         def create_rsi_strategy(period:, buy_threshold:, sell_threshold:)
-          factory = self
-
           Class.new do
             define_singleton_method(:trade) do |vector|
-              factory.rsi_trade_signal(vector, period, buy_threshold, sell_threshold)
+              # Called on the module: module_function makes the included copy private.
+              GeneticRsiStrategyFactory.rsi_trade_signal(vector, period, buy_threshold, sell_threshold)
             end
           end
         end
@@ -85,14 +84,10 @@ module SQA
         end
       end
 
-      GENETIC_BANNER_TEXT = <<~BANNER
-        Usage: sqa-cli genetic [options]
-
+      GENETIC_DESCRIPTION = <<~TEXT
         Evolve optimal trading strategy parameters using genetic algorithms.
         Evolves RSI strategy with period and buy/sell thresholds.
-
-        Options:
-      BANNER
+      TEXT
 
       GENETIC_DEFAULT_OPTIONS = {
         population: 20,
@@ -112,39 +107,9 @@ module SQA
         include GeneticRsiStrategyFactory
         include GeneticEvolutionReport
 
-        private
-
-        def default_options
-          super.merge(GENETIC_DEFAULT_OPTIONS)
-        end
-
-        def add_command_options(opts)
-          opts.on('-p', '--population SIZE', Integer, 'Population size (default: 20)') do |size|
-            @options[:population] = size
-          end
-
-          opts.on('-g', '--generations COUNT', Integer, 'Number of generations (default: 10)') do |count|
-            @options[:generations] = count
-          end
-
-          add_rate_options(opts)
-        end
-
-        def add_rate_options(opts)
-          opts.on('-m', '--mutation-rate RATE', Float, 'Mutation rate (default: 0.15)') do |rate|
-            @options[:mutation_rate] = rate
-          end
-
-          opts.on('-c', '--crossover-rate RATE', Float, 'Crossover rate (default: 0.7)') do |rate|
-            @options[:crossover_rate] = rate
-          end
-        end
-
-        def banner
-          GENETIC_BANNER_TEXT
-        end
-
-        public
+        DEFAULTS     = GENETIC_DEFAULT_OPTIONS
+        OPTION_TYPES = { population: :integer, generations: :integer, mutation_rate: :float, crossover_rate: :float }.freeze
+        DESCRIPTION  = GENETIC_DESCRIPTION
 
         def execute
           stock = load_stock

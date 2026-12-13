@@ -12,7 +12,7 @@ bundle install
 cd ../sqa/main && bundle install && cd -
 
 # Make sure the executable is available
-chmod +x bin/sqa-cli
+chmod +x bin/sqa
 ```
 
 **Note**: The SQA CLI requires the SQA gem to be properly installed with all its dependencies. The commands in this guide should be run with `bundle exec` to ensure all dependencies are available.
@@ -25,18 +25,18 @@ chmod +x bin/sqa-cli
 
 ```bash
 # General help
-bundle exec ./bin/sqa-cli help
+bundle exec ./bin/sqa help
 
 # Command-specific help
-bundle exec ./bin/sqa-cli analyze --help
-bundle exec ./bin/sqa-cli backtest --help
-bundle exec ./bin/sqa-cli pattern --help
+bundle exec ./bin/sqa analyze --help
+bundle exec ./bin/sqa backtest --help
+bundle exec ./bin/sqa pattern --help
 ```
 
 ### Check Version
 
 ```bash
-bundle exec ./bin/sqa-cli version
+bundle exec ./bin/sqa version
 ```
 
 ## Stock Analysis Commands
@@ -47,18 +47,18 @@ Run various analysis methods on historical stock data:
 
 ```bash
 # Run all analysis methods on AAPL
-./bin/sqa-cli analyze --ticker AAPL --methods all
+./bin/sqa analyze --ticker AAPL --methods all
 
 # Run specific analysis methods
-./bin/sqa-cli analyze --ticker AAPL --methods fpop,regime
-./bin/sqa-cli analyze --ticker MSFT --methods seasonal
+./bin/sqa analyze --ticker AAPL --methods fpop,regime
+./bin/sqa analyze --ticker MSFT --methods seasonal
 
 # Analyze with custom parameters
-./bin/sqa-cli analyze --ticker GOOGL --methods fpop --fpop-periods 15
-./bin/sqa-cli analyze --ticker TSLA --methods regime --regime-window 90
+./bin/sqa analyze --ticker GOOGL --methods fpop --fpop-periods 15
+./bin/sqa analyze --ticker TSLA --methods regime --regime-window 90
 
 # Verbose output
-./bin/sqa-cli analyze --ticker AAPL --methods all --verbose
+./bin/sqa analyze --ticker AAPL --methods all --verbose
 ```
 
 **What it does:**
@@ -72,21 +72,21 @@ Test trading strategies against historical data:
 
 ```bash
 # Backtest RSI strategy on AAPL
-./bin/sqa-cli backtest --ticker AAPL --strategy RSI
+./bin/sqa backtest --ticker AAPL --strategy RSI
 
 # Test different strategies
-./bin/sqa-cli backtest --ticker MSFT --strategy SMA
-./bin/sqa-cli backtest --ticker GOOGL --strategy MACD
-./bin/sqa-cli backtest --ticker TSLA --strategy BollingerBands
+./bin/sqa backtest --ticker MSFT --strategy SMA
+./bin/sqa backtest --ticker GOOGL --strategy MACD
+./bin/sqa backtest --ticker TSLA --strategy BollingerBands
 
 # Compare all strategies
-./bin/sqa-cli backtest --ticker AAPL --compare
+./bin/sqa backtest --ticker AAPL --compare
 
 # Custom capital and commission
-./bin/sqa-cli backtest --ticker AAPL --strategy RSI --capital 50000 --commission 5.0
+./bin/sqa backtest --ticker AAPL --strategy RSI --capital 50000 --commission 5.0
 
 # Verbose output
-./bin/sqa-cli backtest --ticker AAPL --strategy RSI --verbose
+./bin/sqa backtest --ticker AAPL --strategy RSI --verbose
 ```
 
 **Available Strategies:**
@@ -107,19 +107,19 @@ Find profitable trading patterns using reverse engineering:
 
 ```bash
 # Find patterns with minimum 10% gain
-./bin/sqa-cli pattern --ticker AAPL --min-gain 10
+./bin/sqa pattern --ticker AAPL --min-gain 10
 
 # More aggressive pattern search
-./bin/sqa-cli pattern --ticker TSLA --min-gain 15 --min-frequency 2
+./bin/sqa pattern --ticker TSLA --min-gain 15 --min-frequency 2
 
 # Generate strategies from patterns
-./bin/sqa-cli pattern --ticker AAPL --min-gain 10 --generate
+./bin/sqa pattern --ticker AAPL --min-gain 10 --generate
 
 # Export patterns to CSV
-./bin/sqa-cli pattern --ticker AAPL --min-gain 10 --export patterns_aapl.csv
+./bin/sqa pattern --ticker AAPL --min-gain 10 --export patterns_aapl.csv
 
 # Custom parameters
-./bin/sqa-cli pattern --ticker MSFT \
+./bin/sqa pattern --ticker MSFT \
   --min-gain 12 \
   --fpop 15 \
   --min-frequency 3 \
@@ -127,7 +127,7 @@ Find profitable trading patterns using reverse engineering:
   --max-patterns 15
 
 # Verbose output
-./bin/sqa-cli pattern --ticker AAPL --min-gain 10 --verbose
+./bin/sqa pattern --ticker AAPL --min-gain 10 --verbose
 ```
 
 **What it does:**
@@ -142,20 +142,20 @@ Evolve optimal strategy parameters using genetic algorithms:
 
 ```bash
 # Evolve RSI strategy for AAPL
-./bin/sqa-cli genetic --ticker AAPL
+./bin/sqa genetic --ticker AAPL
 
 # Custom population and generations
-./bin/sqa-cli genetic --ticker TSLA --population 30 --generations 20
+./bin/sqa genetic --ticker TSLA --population 30 --generations 20
 
 # Adjust mutation and crossover rates
-./bin/sqa-cli genetic --ticker MSFT \
+./bin/sqa genetic --ticker MSFT \
   --population 25 \
   --generations 15 \
   --mutation-rate 0.2 \
   --crossover-rate 0.8
 
 # Verbose output to see evolution progress
-./bin/sqa-cli genetic --ticker AAPL --verbose
+./bin/sqa genetic --ticker AAPL --verbose
 ```
 
 **What it does:**
@@ -170,23 +170,23 @@ Use rule-based inference engine for trading decisions:
 
 ```bash
 # Run with default rules
-./bin/sqa-cli kbs --ticker AAPL --rules default
+./bin/sqa kbs --ticker AAPL --rules default
 
 # Show loaded rules
-./bin/sqa-cli kbs --ticker AAPL --rules default --show-rules
+./bin/sqa kbs --ticker AAPL --rules default --show-rules
 
 # Show asserted facts
-./bin/sqa-cli kbs --ticker AAPL --rules default --show-facts
+./bin/sqa kbs --ticker AAPL --rules default --show-facts
 
 # Backtest the KBS strategy
-./bin/sqa-cli kbs --ticker AAPL --rules default --backtest
+./bin/sqa kbs --ticker AAPL --rules default --backtest
 
 # Use custom rule sets
-./bin/sqa-cli kbs --ticker MSFT --rules custom
-./bin/sqa-cli kbs --ticker GOOGL --rules minimal
+./bin/sqa kbs --ticker MSFT --rules custom
+./bin/sqa kbs --ticker GOOGL --rules minimal
 
 # Full verbose output
-./bin/sqa-cli kbs --ticker AAPL --rules default --show-rules --show-facts --backtest --verbose
+./bin/sqa kbs --ticker AAPL --rules default --show-rules --show-facts --backtest --verbose
 ```
 
 **What it does:**
@@ -201,19 +201,19 @@ Simulate real-time price streaming with strategy execution:
 
 ```bash
 # Stream AAPL with RSI strategy
-./bin/sqa-cli stream --ticker AAPL --strategies RSI
+./bin/sqa stream --ticker AAPL --strategies RSI
 
 # Multiple strategies
-./bin/sqa-cli stream --ticker TSLA --strategies RSI,MACD
+./bin/sqa stream --ticker TSLA --strategies RSI,MACD
 
 # Custom window and update count
-./bin/sqa-cli stream --ticker MSFT \
+./bin/sqa stream --ticker MSFT \
   --strategies RSI,MACD \
   --window 150 \
   --updates 100
 
 # Verbose output to see updates
-./bin/sqa-cli stream --ticker AAPL --strategies RSI --verbose
+./bin/sqa stream --ticker AAPL --strategies RSI --verbose
 ```
 
 **What it does:**
@@ -228,24 +228,24 @@ Optimize portfolio allocation across multiple stocks:
 
 ```bash
 # Optimize using Sharpe ratio (default)
-./bin/sqa-cli optimize --tickers AAPL,MSFT,GOOGL
+./bin/sqa optimize --tickers AAPL,MSFT,GOOGL
 
 # All four stocks from our data
-./bin/sqa-cli optimize --tickers AAPL,MSFT,GOOGL,TSLA
+./bin/sqa optimize --tickers AAPL,MSFT,GOOGL,TSLA
 
 # Use different optimization methods
-./bin/sqa-cli optimize --tickers AAPL,MSFT,GOOGL --method variance
-./bin/sqa-cli optimize --tickers AAPL,MSFT,GOOGL --method risk_parity
-./bin/sqa-cli optimize --tickers AAPL,MSFT,GOOGL --method efficient_frontier
+./bin/sqa optimize --tickers AAPL,MSFT,GOOGL --method variance
+./bin/sqa optimize --tickers AAPL,MSFT,GOOGL --method risk_parity
+./bin/sqa optimize --tickers AAPL,MSFT,GOOGL --method efficient_frontier
 
 # Show risk metrics for each stock
-./bin/sqa-cli optimize --tickers AAPL,MSFT,GOOGL,TSLA --risk-metrics
+./bin/sqa optimize --tickers AAPL,MSFT,GOOGL,TSLA --risk-metrics
 
 # Custom risk-free rate
-./bin/sqa-cli optimize --tickers AAPL,MSFT,GOOGL --method sharpe --risk-free-rate 0.03
+./bin/sqa optimize --tickers AAPL,MSFT,GOOGL --method sharpe --risk-free-rate 0.03
 
 # Verbose output
-./bin/sqa-cli optimize --tickers AAPL,MSFT,GOOGL,TSLA --risk-metrics --verbose
+./bin/sqa optimize --tickers AAPL,MSFT,GOOGL,TSLA --risk-metrics --verbose
 ```
 
 **Optimization Methods:**
@@ -287,13 +287,13 @@ end
 
 ```bash
 # Analyze each stock in the portfolio
-./bin/sqa-cli analyze --ticker AAPL --methods all
-./bin/sqa-cli analyze --ticker MSFT --methods all
-./bin/sqa-cli analyze --ticker GOOGL --methods all
-./bin/sqa-cli analyze --ticker TSLA --methods all
+./bin/sqa analyze --ticker AAPL --methods all
+./bin/sqa analyze --ticker MSFT --methods all
+./bin/sqa analyze --ticker GOOGL --methods all
+./bin/sqa analyze --ticker TSLA --methods all
 
 # Optimize the portfolio allocation
-./bin/sqa-cli optimize --tickers AAPL,MSFT,GOOGL,TSLA --risk-metrics
+./bin/sqa optimize --tickers AAPL,MSFT,GOOGL,TSLA --risk-metrics
 ```
 
 ## Advanced Usage
@@ -302,26 +302,26 @@ end
 
 ```bash
 # Analyze, backtest, and find patterns for AAPL
-./bin/sqa-cli analyze --ticker AAPL --methods all
-./bin/sqa-cli backtest --ticker AAPL --compare
-./bin/sqa-cli pattern --ticker AAPL --min-gain 10 --generate
+./bin/sqa analyze --ticker AAPL --methods all
+./bin/sqa backtest --ticker AAPL --compare
+./bin/sqa pattern --ticker AAPL --min-gain 10 --generate
 
 # Complete analysis workflow
-./bin/sqa-cli analyze --ticker TSLA --methods all --verbose
-./bin/sqa-cli genetic --ticker TSLA --population 30 --generations 20
-./bin/sqa-cli backtest --ticker TSLA --strategy RSI
-./bin/sqa-cli kbs --ticker TSLA --backtest
+./bin/sqa analyze --ticker TSLA --methods all --verbose
+./bin/sqa genetic --ticker TSLA --population 30 --generations 20
+./bin/sqa backtest --ticker TSLA --strategy RSI
+./bin/sqa kbs --ticker TSLA --backtest
 ```
 
 ### Save Output to Files
 
 ```bash
 # Redirect output to files
-./bin/sqa-cli analyze --ticker AAPL --methods all > analysis_aapl.txt
-./bin/sqa-cli backtest --ticker AAPL --compare > backtest_comparison.txt
+./bin/sqa analyze --ticker AAPL --methods all > analysis_aapl.txt
+./bin/sqa backtest --ticker AAPL --compare > backtest_comparison.txt
 
 # Export patterns
-./bin/sqa-cli pattern --ticker AAPL --min-gain 10 --export data/patterns_aapl.csv
+./bin/sqa pattern --ticker AAPL --min-gain 10 --export data/patterns_aapl.csv
 ```
 
 ### Using Different Tickers
@@ -332,7 +332,7 @@ end
 
 for ticker in AAPL MSFT GOOGL TSLA; do
   echo "Analyzing $ticker..."
-  ./bin/sqa-cli analyze --ticker $ticker --methods regime
+  ./bin/sqa analyze --ticker $ticker --methods regime
 done
 ```
 
@@ -342,17 +342,17 @@ done
 
 ```bash
 # Get a quick overview of a stock
-./bin/sqa-cli analyze --ticker AAPL --methods all
-./bin/sqa-cli backtest --ticker AAPL --strategy RSI
+./bin/sqa analyze --ticker AAPL --methods all
+./bin/sqa backtest --ticker AAPL --strategy RSI
 ```
 
 ### 2. Strategy Development
 
 ```bash
 # Find patterns, evolve parameters, test strategy
-./bin/sqa-cli pattern --ticker AAPL --min-gain 10 --generate
-./bin/sqa-cli genetic --ticker AAPL --population 30 --generations 20
-./bin/sqa-cli backtest --ticker AAPL --compare
+./bin/sqa pattern --ticker AAPL --min-gain 10 --generate
+./bin/sqa genetic --ticker AAPL --population 30 --generations 20
+./bin/sqa backtest --ticker AAPL --compare
 ```
 
 ### 3. Portfolio Analysis
@@ -360,21 +360,21 @@ done
 ```bash
 # Analyze individual positions
 for ticker in AAPL MSFT GOOGL TSLA; do
-  ./bin/sqa-cli analyze --ticker $ticker --methods regime,seasonal
+  ./bin/sqa analyze --ticker $ticker --methods regime,seasonal
 done
 
 # Optimize allocation
-./bin/sqa-cli optimize --tickers AAPL,MSFT,GOOGL,TSLA --risk-metrics
+./bin/sqa optimize --tickers AAPL,MSFT,GOOGL,TSLA --risk-metrics
 ```
 
 ### 4. Strategy Comparison
 
 ```bash
 # Compare all strategies on multiple stocks
-./bin/sqa-cli backtest --ticker AAPL --compare
-./bin/sqa-cli backtest --ticker MSFT --compare
-./bin/sqa-cli backtest --ticker GOOGL --compare
-./bin/sqa-cli backtest --ticker TSLA --compare
+./bin/sqa backtest --ticker AAPL --compare
+./bin/sqa backtest --ticker MSFT --compare
+./bin/sqa backtest --ticker GOOGL --compare
+./bin/sqa backtest --ticker TSLA --compare
 ```
 
 ## Tips and Best Practices
@@ -402,12 +402,12 @@ done
 
 3. Use `--help` to see all options:
    ```bash
-   ./bin/sqa-cli <command> --help
+   ./bin/sqa <command> --help
    ```
 
 4. Enable verbose mode for debugging:
    ```bash
-   ./bin/sqa-cli <command> --ticker AAPL --verbose
+   ./bin/sqa <command> --ticker AAPL --verbose
    ```
 
 ## Next Steps

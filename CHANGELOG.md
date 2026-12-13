@@ -6,6 +6,62 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
+### Added
+- `sqa chart` draws a price chart inline in iTerm2: candlesticks (or `--type line`) with
+  moving averages (`--sma 20,50`, or `none`) over a volume panel, for the last `--days`
+  calendar days in sqa's market store. `--output` writes `.png/.svg/.pdf/.html` or the
+  Vega-Lite `.json` instead. Built on the new `sqa-chart` gem; needs `vl-convert` on `PATH`
+  and iTerm2's `imgcat` for display.
+- `sqa dashboard` writes sqa-chart's interactive HTML dashboard for one stock (candles,
+  moving averages, Bollinger bands, volume profile, RSI, MACD, oscillators, peer
+  performance, drawdown, return heatmap, snapshot grid) over the last `--days` (default
+  365, at least 30) and opens it in the browser. `--peers` (default `spy`) sets the
+  comparison tickers, `--output` the file (default `TICKER_dashboard.html`; `.json` writes
+  the Vega spec), `--no-open` skips the browser, and `--refresh` downloads newer prices for
+  the ticker, peers and SPY first. Needs no `vl-convert` or iTerm2.
+
+### Changed
+- Require `sqa-chart >= 0.1.0`, the first released version (adds `SQA::Chart::Dashboard`).
+- The executable is renamed from `sqa-cli` to `sqa` (`bin/sqa`). The gem is still `sqa-cli`
+  (`gem install sqa-cli`, `require "sqa-cli"`).
+- `analyze` output is redesigned: a color-coded SUMMARY (▲ / ▼ / ■ plus bright green / red /
+  yellow; plain symbols when piped or under `NO_COLOR`) comes first, then tables per section.
+  FPOP is labelled as hindsight, and rows with fewer than `--fpop-periods` days of data behind
+  them are marked incomplete. Section headings in every command use the new `SQA::CLI::Style`.
+- The CLI is now built on [Thor](https://github.com/rails/thor) (`SQA::CLI::App`), replacing the
+  home-grown `Dispatcher` and per-command `OptionParser` code. Commands, options, short flags and
+  defaults are unchanged. What differs:
+  - Help is Thor's: `sqa help COMMAND` (and `sqa COMMAND --help`) lists options with
+    their defaults and allowed values.
+  - List options (`--indicators`, `--methods`, `--strategies`, `--tickers`) accept spaces as well
+    as commas.
+  - Errors (unknown command, invalid option value, a failing command) go to stderr, exit status 1.
+  - Thor adds a `tree` command and `--no-FLAG` forms for boolean options.
+- Command classes take an options hash (`Commands::Show.new(ticker: 'MSFT').execute`) instead of
+  an argv array, and declare `DEFAULTS` / `OPTION_TYPES` / `DESCRIPTION` constants.
+- `help`, `version` and `finviz` no longer load the `sqa` gem.
+
+### Removed
+- `SQA::CLI::Dispatcher`.
+
+### Fixed
+- `analyze`: the regime's `Trend:` and the history's `(ended …)` were always blank (read keys
+  `MarketRegime` never returns); they now show the price vs its moving average and real dates.
+- `genetic` no longer fails with `private method 'rsi_trade_signal' called` when backtesting evolved strategies.
+- `indicators` lists the TA-Lib indicators again (it showed only `help`); they are read from the
+  `SQA::TAI::*` category modules that `SQAI` extends.
+- `optimize`: stocks are aligned to the dates they all have prices for, so histories of different
+  lengths no longer crash the optimizer; `--risk-metrics` uses `Array#standard_deviation`;
+  `--method variance` / `risk_parity` no longer fail printing a return they don't compute;
+  `--method efficient_frontier` passes the right keyword to the optimizer.
+- `kbs --backtest` no longer crashes (fixed in `sqa`'s `SQA::Backtest`).
+- `bin/sqa` activates the checkout's bundle before loading anything
+  (`SQA::CLI::LaunchBundle`), resolving a relative `BUNDLE_GEMFILE` against
+  the checkout. Fixes `cannot load such file -- sqa` when run from source.
+- `sqa` dependency floor: `>= 0.1.0`, the first release backed by the SQLite stores.
+
+## [0.1.0] - 2026-09-18
+- Coordinated version bump to v0.1.0 across the SQA workspace.
 
 ## [0.3.0] - 2026-07-02
 - Coordinated version bump to v0.3.0 across the SQA workspace.

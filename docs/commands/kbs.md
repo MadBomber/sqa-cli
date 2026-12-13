@@ -5,7 +5,7 @@ Execute rule-based trading strategies using RETE inference engine.
 ## Synopsis
 
 ```bash
-sqa-cli kbs [OPTIONS]
+sqa kbs [OPTIONS]
 ```
 
 ## Description
@@ -16,10 +16,10 @@ The KBS command uses a knowledge-based system with forward-chaining inference to
 
 ```bash
 # Run with default rules
-sqa-cli kbs --ticker AAPL --rules default
+sqa kbs --ticker AAPL --rules default
 
 # Show rules and backtest
-sqa-cli kbs --ticker AAPL --rules default --show-rules --backtest
+sqa kbs --ticker AAPL --rules default --show-rules --backtest
 ```
 
 ## See Also

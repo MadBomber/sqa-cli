@@ -52,7 +52,10 @@ test/
 └── sqa/
     └── cli/
         ├── version_test.rb     # Version tests
-        └── dispatcher_test.rb  # Dispatcher tests
+        ├── app_test.rb         # Thor app: help, options, dispatch, errors
+        └── commands/
+            ├── base_test.rb    # Option defaults and coercion
+            └── finviz_test.rb  # Finviz command
 ```
 
 ### Test Helper
@@ -84,12 +87,13 @@ Minitest::Reporters.use! [
 - ✅ VERSION constant exists
 - ✅ VERSION format (semantic versioning)
 
-**Dispatcher:**
+**App (Thor):**
 - ✅ No arguments shows help
 - ✅ Help command works
 - ✅ Version command works
 - ✅ Unknown command shows error
-- ✅ Returns correct exit codes
+- ✅ Options reach the command class with the right types
+- ✅ Failures exit non-zero
 
 ### Coverage Statistics
 
@@ -113,7 +117,7 @@ require "test_helper"
 class SQA::CLI::MyCommandTest < Minitest::Test
   def setup
     # Runs before each test
-    @command = SQA::CLI::Commands::MyCommand.new([])
+    @command = SQA::CLI::Commands::MyCommand.new
   end
 
   def teardown
@@ -141,26 +145,33 @@ class SQA::CLI::VersionTest < Minitest::Test
 end
 ```
 
-### Example: Dispatcher Test
+### Example: App Test
+
+`App.start` exits on failure, so rescue `SystemExit` to read the status:
 
 ```ruby
-class SQA::CLI::DispatcherTest < Minitest::Test
-  def test_run_with_no_arguments_shows_help
-    output = capture_io do
-      result = SQA::CLI::Dispatcher.run([])
-      assert_equal 0, result
+class SQA::CLI::AppTest < Minitest::Test
+  def run_app(*argv)
+    status = nil
+    out, err = capture_io do
+      SQA::CLI::App.start(argv)
+    rescue SystemExit => e
+      status = e.status
     end
-
-    assert_match(/Usage:/, output.join)
+    [out, err, status]
   end
 
-  def test_run_with_unknown_command
-    output = capture_io do
-      result = SQA::CLI::Dispatcher.run(['unknown'])
-      assert_equal 2, result
-    end
+  def test_no_arguments_lists_the_commands
+    out, = run_app
 
-    assert_match(/Unknown command/, output.join)
+    assert_match(/Commands:/, out)
+  end
+
+  def test_unknown_command_fails
+    _, err, status = run_app('unknown')
+
+    assert_match(/Could not find command/, err)
+    assert_equal 1, status
   end
 end
 ```
@@ -221,7 +232,7 @@ Test individual components in isolation:
 
 ```ruby
 def test_load_stock
-  command = Commands::Analyze.new(['--ticker', 'AAPL'])
+  command = Commands::Analyze.new(ticker: 'AAPL')
   stock = command.send(:load_stock)
 
   assert_instance_of SQA::Stock, stock
@@ -236,8 +247,7 @@ Test components working together:
 ```ruby
 def test_analyze_command_integration
   output = capture_io do
-    result = Dispatcher.run(['analyze', '--ticker', 'AAPL', '--methods', 'regime'])
-    assert_equal 0, result
+    SQA::CLI::App.start(%w[analyze --ticker AAPL --methods regime])
   end
 
   assert_match(/Regime Analysis/, output.join)
@@ -252,8 +262,7 @@ Test complete user workflows:
 def test_full_backtest_workflow
   output = capture_io do
     # Run backtest
-    result = Dispatcher.run(['backtest', '--ticker', 'AAPL', '--strategy', 'RSI'])
-    assert_equal 0, result
+    SQA::CLI::App.start(%w[backtest --ticker AAPL --strategy RSI])
   end
 
   # Verify output contains expected sections
