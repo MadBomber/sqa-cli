@@ -12,8 +12,16 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   calendar days in sqa's market store. `--output` writes `.png/.svg/.pdf/.html` or the
   Vega-Lite `.json` instead. Built on the new `sqa-chart` gem; needs `vl-convert` on `PATH`
   and iTerm2's `imgcat` for display.
+- `sqa dashboard` writes sqa-chart's interactive HTML dashboard for one stock (candles,
+  moving averages, Bollinger bands, volume profile, RSI, MACD, oscillators, peer
+  performance, drawdown, return heatmap, snapshot grid) over the last `--days` (default
+  365, at least 30) and opens it in the browser. `--peers` (default `spy`) sets the
+  comparison tickers, `--output` the file (default `TICKER_dashboard.html`; `.json` writes
+  the Vega spec), `--no-open` skips the browser, and `--refresh` downloads newer prices for
+  the ticker, peers and SPY first. Needs no `vl-convert` or iTerm2.
 
 ### Changed
+- Require `sqa-chart >= 0.1.0`, the first released version (adds `SQA::Chart::Dashboard`).
 - The executable is renamed from `sqa-cli` to `sqa` (`bin/sqa`). The gem is still `sqa-cli`
   (`gem install sqa-cli`, `require "sqa-cli"`).
 - `analyze` output is redesigned: a color-coded SUMMARY (▲ / ▼ / ■ plus bright green / red /

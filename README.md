@@ -78,6 +78,10 @@ sqa <command> [options]
 - `help` - Show help message
 - `version` - Show version information
 
+**Chart Commands** (via [sqa-chart](https://github.com/MadBomber/sqa-chart)):
+- `chart` - Draw a price chart inline in iTerm2 (needs `vl-convert` and `imgcat`)
+- `dashboard` - Write an interactive HTML dashboard and open it in the browser
+
 **Analysis Commands:**
 - `analyze` - Run various analysis methods (FPOP, regime, seasonal)
 - `backtest` - Run strategy backtests on historical data
@@ -99,6 +103,12 @@ sqa -v
 sqa help
 sqa --help
 sqa -h
+
+# Charts
+sqa chart -t IBM                        # candlesticks + SMA 20/50, inline in iTerm2
+sqa dashboard -t NVDA                   # interactive dashboard of the last year vs SPY, in the browser
+sqa dashboard -t KO -d 1095 -p spy,pep  # three years, two peers
+sqa dashboard -t IBM --no-open -o ibm.html
 
 # Run stock analysis
 sqa analyze --ticker AAPL --methods all

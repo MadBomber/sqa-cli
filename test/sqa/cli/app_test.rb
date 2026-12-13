@@ -82,7 +82,7 @@ module SQA
       def test_every_command_is_registered_with_a_summary_and_description
         commands = App.commands.except('help', 'tree', 'version')
 
-        assert_equal %w[analyze backtest chart finviz genetic indicators kbs optimize pattern show stream], commands.keys.sort
+        assert_equal %w[analyze backtest chart dashboard finviz genetic indicators kbs optimize pattern show stream], commands.keys.sort
         commands.each_value do |command|
           refute_empty command.description
           refute_empty command.long_description.to_s.strip, "#{command.name} has no long description"

@@ -6,6 +6,7 @@ require_relative 'version'
 require_relative 'commands/analyze'
 require_relative 'commands/backtest'
 require_relative 'commands/chart'
+require_relative 'commands/dashboard'
 require_relative 'commands/finviz'
 require_relative 'commands/genetic'
 require_relative 'commands/indicators'
@@ -118,6 +119,18 @@ module SQA
       opt Commands::Chart, :output, aliases: '-o', type: :string, banner: 'FILE',
                                     desc: 'Write .png/.svg/.pdf/.html/.json instead of displaying'
       def chart = run_command(Commands::Chart)
+
+      desc 'dashboard', 'Write an interactive HTML dashboard and open it in the browser (sqa-chart)'
+      long_desc Commands::Dashboard::DESCRIPTION, wrap: false
+      opt Commands::Dashboard, :days, aliases: '-d', type: :numeric, banner: 'DAYS',
+                                      desc: 'Calendar days to show (at least 30)'
+      opt Commands::Dashboard, :peers, aliases: '-p', type: :array, banner: 'spy,qqq',
+                                       desc: 'Comparison tickers, comma or space separated'
+      opt Commands::Dashboard, :output, aliases: '-o', type: :string, banner: 'FILE',
+                                        desc: 'Write here instead of TICKER_dashboard.html (.json: the Vega spec)'
+      opt Commands::Dashboard, :open, type: :boolean, desc: 'Open the page in the browser'
+      opt Commands::Dashboard, :refresh, type: :boolean, desc: 'Download newer prices for the ticker, peers and SPY first'
+      def dashboard = run_command(Commands::Dashboard)
 
       desc 'analyze', 'Run various analysis methods (FPOP, regime, seasonal)'
       long_desc Commands::ANALYZE_DESCRIPTION, wrap: false
