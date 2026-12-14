@@ -6,10 +6,8 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
-### Changed
-- `sqa` dependency floor: `>= 0.0.39`, the first released `sqa` backed by the
-  SQLite stores.
 
+## [0.2.0] - 2026-12-14
 ### Added
 - `sqa chart` draws a price chart inline in iTerm2: candlesticks (or `--type line`) with
   moving averages (`--sma 20,50`, or `none`) over a volume panel, for the last `--days`
@@ -25,6 +23,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   the ticker, peers and SPY first. Needs no `vl-convert` or iTerm2.
 
 ### Changed
+- Require `sqa >= 0.0.39`, the first released `sqa` backed by the SQLite stores.
 - Require `sqa-chart >= 0.1.0`, the first released version (adds `SQA::Chart::Dashboard`).
 - The executable is renamed from `sqa-cli` to `sqa` (`bin/sqa`). The gem is still `sqa-cli`
   (`gem install sqa-cli`, `require "sqa-cli"`).
@@ -47,6 +46,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Removed
 - `SQA::CLI::Dispatcher`.
+- The `Rakefile` and the `rake` dev dependency: every task (tests, quality gates, build,
+  release) runs through asgard.
 
 ### Fixed
 - `analyze`: the regime's `Trend:` and the history's `(ended …)` were always blank (read keys
@@ -62,13 +63,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - `bin/sqa` activates the checkout's bundle before loading anything
   (`SQA::CLI::LaunchBundle`), resolving a relative `BUNDLE_GEMFILE` against
   the checkout. Fixes `cannot load such file -- sqa` when run from source.
-- `sqa` dependency floor: `>= 0.1.0`, the first release backed by the SQLite stores.
 
-## [0.1.0] - 2026-09-18
+## [0.1.0] - 2026-12-13
 - Coordinated version bump to v0.1.0 across the SQA workspace.
-
-## [0.3.0] - 2026-07-02
-- Coordinated version bump to v0.3.0 across the SQA workspace.
 
 ## [0.0.2] 2025-11-12
 ### Added
@@ -112,5 +109,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Comprehensive test suite using Minitest
 - Code quality checks with RuboCop
 
-[Unreleased]: https://github.com/madbomber/sqa-cli/compare/v0.1.0...HEAD
-[0.0.1]: https://github.com/madbomber/sqa-cli/releases/tag/v0.1.0
+[Unreleased]: https://github.com/madbomber/sqa-cli/compare/v0.2.0...HEAD
+[0.2.0]: https://github.com/madbomber/sqa-cli/compare/v0.1.0...v0.2.0
+[0.1.0]: https://github.com/madbomber/sqa-cli/releases/tag/v0.1.0
+[0.0.2]: https://github.com/madbomber/sqa-cli/releases/tag/v0.0.2
