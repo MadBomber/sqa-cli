@@ -69,7 +69,7 @@ module SQA
 
         def execute
           stock = load_stock
-          print_header "Pattern Discovery for #{@options[:ticker]}"
+          print_header "Pattern Discovery for #{options[:ticker]}"
           print_pattern_parameters
 
           generator = build_strategy_generator(stock)
@@ -77,37 +77,37 @@ module SQA
           return if patterns.empty?
 
           print_discovered_patterns(generator)
-          generate_strategies(generator, stock) if @options[:generate]
+          generate_strategies(generator, stock) if options[:generate]
         end
 
         private
 
         def print_discovered_patterns(generator)
           print_section 'Discovered Patterns'
-          generator.print_patterns(max_patterns: @options[:max_patterns])
+          generator.print_patterns(max_patterns: options[:max_patterns])
           maybe_export_patterns(generator)
         end
 
         def print_pattern_parameters
           puts "\nParameters:"
-          puts "  Minimum Gain: #{@options[:min_gain]}%"
-          puts "  FPOP (Future Period): #{@options[:fpop]} days"
-          puts "  Minimum Frequency: #{@options[:min_frequency]}"
-          puts "  Inflection Window: #{@options[:window]} days"
+          puts "  Minimum Gain: #{options[:min_gain]}%"
+          puts "  FPOP (Future Period): #{options[:fpop]} days"
+          puts "  Minimum Frequency: #{options[:min_frequency]}"
+          puts "  Inflection Window: #{options[:window]} days"
         end
 
         def build_strategy_generator(stock)
           SQA::StrategyGenerator.new(
             stock: stock,
-            min_gain_percent: @options[:min_gain],
-            fpop: @options[:fpop],
-            inflection_window: @options[:window]
+            min_gain_percent: options[:min_gain],
+            fpop: options[:fpop],
+            inflection_window: options[:window]
           )
         end
 
         def discover_patterns(generator)
           print_section 'Discovering Patterns...'
-          patterns = generator.discover_patterns(min_pattern_frequency: @options[:min_frequency])
+          patterns = generator.discover_patterns(min_pattern_frequency: options[:min_frequency])
 
           if patterns.empty?
             puts "\nNo patterns found with current parameters."
@@ -118,10 +118,11 @@ module SQA
         end
 
         def maybe_export_patterns(generator)
-          return unless @options[:export]
+          path = options[:export]
+          return unless path
 
-          generator.export_patterns(@options[:export])
-          puts "\nPatterns exported to: #{@options[:export]}"
+          generator.export_patterns(path)
+          puts "\nPatterns exported to: #{path}"
         end
 
         def generate_strategies(generator, stock)

@@ -96,9 +96,9 @@ module SQA
 
         def execute
           stock = load_stock
-          print_header "Backtesting #{@options[:strategy]} on #{@options[:ticker]}"
+          print_header "Backtesting #{options[:strategy]} on #{options[:ticker]}"
 
-          if @options[:compare]
+          if options[:compare]
             compare_strategies(stock)
           else
             run_single_backtest(stock)
@@ -108,13 +108,13 @@ module SQA
         private
 
         def run_single_backtest(stock)
-          strategy_class = resolve_strategy(@options[:strategy])
+          strategy_class = resolve_strategy(options[:strategy])
 
           backtest = SQA::Backtest.new(
             stock: stock,
             strategy: strategy_class,
-            initial_capital: @options[:capital],
-            commission: @options[:commission]
+            initial_capital: options[:capital],
+            commission: options[:commission]
           )
 
           results = backtest.run
@@ -125,8 +125,8 @@ module SQA
           print_section 'Comparing All Strategies'
 
           run_config = {
-            capital: @options[:capital], commission: @options[:commission],
-            verbose: @options[:verbose], resolve_strategy: method(:resolve_strategy)
+            capital: options[:capital], commission: options[:commission],
+            verbose: options[:verbose], resolve_strategy: method(:resolve_strategy)
           }
           results_data = collect_comparison_results(stock, STRATEGIES, run_config)
           results_data.sort_by! { |r| -r[:return] }

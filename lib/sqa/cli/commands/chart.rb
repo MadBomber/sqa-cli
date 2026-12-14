@@ -45,8 +45,8 @@ module SQA
         def execute
           require 'sqa/chart'
 
-          spec   = SQA::Chart::PriceChart.new(@options[:ticker], **chart_options).spec
-          output = @options[:output]
+          spec   = SQA::Chart::PriceChart.new(options[:ticker], **chart_options).spec
+          output = options[:output]
           return SQA::Chart.display(spec, terminal: terminal) unless output
 
           SQA::Chart::Renderer.new.render(spec, output)
@@ -55,18 +55,18 @@ module SQA
 
         # @return [Array<Integer>] Moving-average periods; "none" means none
         def sma_periods
-          periods = @options[:sma]
+          periods = options[:sma]
           periods == ['none'] ? [] : periods.map { Integer(it) }
         end
 
         private
 
         def chart_options
-          { days: @options[:days], type: @options[:type].to_sym, sma: sma_periods,
+          { days: options[:days], type: options[:type].to_sym, sma: sma_periods,
             market: @market || SQA::Store.market }
         end
 
-        def terminal = @terminal || SQA::Chart::Terminal.new(width: @options[:width])
+        def terminal = @terminal || SQA::Chart::Terminal.new(width: options[:width])
       end
     end
   end

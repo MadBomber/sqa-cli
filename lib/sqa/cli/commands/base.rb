@@ -99,10 +99,10 @@ module SQA
         end
 
         def load_stock
-          SQA::Stock.new(ticker: @options[:ticker])
+          SQA::Stock.new(ticker: options[:ticker])
         rescue StandardError => e
           puts "Error loading stock data: #{e.message}"
-          puts e.backtrace if @options[:verbose]
+          puts e.backtrace if options[:verbose]
           exit 1
         end
 

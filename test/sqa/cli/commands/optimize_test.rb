@@ -37,6 +37,21 @@ module SQA
           assert_in_delta 0.2, matrix[1][0]
         end
 
+        def test_daily_returns
+          returns = OptimizeStockLoader.daily_returns([10.0, 11.0, 9.9])
+
+          assert_in_delta 0.1, returns[0]
+          assert_in_delta(-0.1, returns[1])
+        end
+
+        def test_loading_progress_only_under_verbose
+          assert_nil Optimize.new.send(:loading_progress)
+
+          progress = Optimize.new(verbose: true).send(:loading_progress)
+
+          assert_equal "  Loading MSFT...\n", capture_io { progress.call('MSFT') }.first
+        end
+
         def test_expected_performance_without_a_return
           output = capture_io { OptimizeResultReport.print_expected_performance(volatility: 0.2) }.first
 

@@ -10,6 +10,12 @@ class Tasks
 
   desc "Run tests and RuboCop"
   def all
-    sh "bundle exec rake all"
+    sh "bundle exec minitest"
+    sh "bundle exec rubocop"
+  end
+
+  desc "Launch an IRB session with sqa-cli loaded"
+  def console
+    sh "bundle exec ruby -Ilib -rsqa-cli -rirb -e IRB.start"
   end
 end

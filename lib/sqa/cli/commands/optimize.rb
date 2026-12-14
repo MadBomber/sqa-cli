@@ -46,11 +46,13 @@ module SQA
       module OptimizeStockLoader
         module_function
 
-        def load_stocks(tickers, verbose)
+        # @param tickers [Array<String>]
+        # @param progress [#call, nil] Called with each ticker before it loads
+        def load_stocks(tickers, progress = nil)
           # Load SQA on first use
           require 'sqa' unless defined?(SQA)
 
-          stocks = tickers.map { |ticker| load_one_stock(ticker, verbose) }.compact
+          stocks = tickers.map { |ticker| load_one_stock(ticker, progress) }.compact
 
           if stocks.empty?
             puts 'Error: No stocks could be loaded'
@@ -61,8 +63,8 @@ module SQA
           stocks
         end
 
-        def load_one_stock(ticker, verbose)
-          puts "  Loading #{ticker}..." if verbose
+        def load_one_stock(ticker, progress = nil)
+          progress&.call(ticker)
           SQA.init unless defined?(SQA::Stock)
           SQA::Stock.new(ticker: ticker)
         rescue StandardError => e
@@ -72,7 +74,13 @@ module SQA
 
         # One row of daily returns per stock, all covering the same dates.
         def calculate_returns_matrix(stocks)
-          aligned_prices(stocks).map { |prices| prices.each_cons(2).map { |a, b| (b - a) / a } }
+          aligned_prices(stocks).map { |prices| daily_returns(prices) }
+        end
+
+        # @param prices [Array<Float>] Oldest first
+        # @return [Array<Float>] Fractional change from each price to the next
+        def daily_returns(prices)
+          prices.each_cons(2).map { |a, b| (b - a) / a }
         end
 
         # Stocks rarely have identical histories (one may be a day behind, or
@@ -186,38 +194,43 @@ module SQA
           stocks, returns_matrix = load_stocks_and_returns
           maybe_show_risk_metrics(stocks, returns_matrix)
 
-          print_section "Running Optimization (#{@options[:method]})"
+          print_section "Running Optimization (#{options[:method]})"
           result = run_optimization(returns_matrix)
           return if result.nil?
 
-          print_optimization_results(result, @options[:tickers])
+          print_optimization_results(result, options[:tickers])
         end
 
         private
 
         def load_stocks_and_returns
           print_section 'Loading Stock Data'
-          stocks = load_stocks(@options[:tickers], @options[:verbose])
+          stocks = load_stocks(options[:tickers], loading_progress)
 
           print_section 'Calculating Returns'
           [stocks, calculate_returns_matrix(stocks)]
         end
 
+        # @return [Proc, nil] Announces each ticker as it loads, under --verbose
+        def loading_progress
+          ->(ticker) { puts "  Loading #{ticker}..." } if options[:verbose]
+        end
+
         def maybe_show_risk_metrics(stocks, returns_matrix)
-          return unless @options[:risk_metrics]
+          return unless options[:risk_metrics]
 
           print_section 'Individual Stock Risk Metrics'
-          show_risk_metrics(stocks, returns_matrix, @options[:tickers], @options[:risk_free_rate])
+          show_risk_metrics(stocks, returns_matrix, options[:tickers], options[:risk_free_rate])
         end
 
         def print_optimization_intro
-          puts "\nTickers: #{@options[:tickers].join(', ')}"
-          puts "Method: #{@options[:method]}"
+          puts "\nTickers: #{options[:tickers].join(', ')}"
+          puts "Method: #{options[:method]}"
           puts
         end
 
         def run_optimization(returns_matrix)
-          case @options[:method]
+          case options[:method]
           when 'sharpe' then optimize_sharpe(returns_matrix)
           when 'variance' then SQA::PortfolioOptimizer.minimum_variance(returns_matrix)
           when 'risk_parity' then SQA::PortfolioOptimizer.risk_parity(returns_matrix)
@@ -229,12 +242,12 @@ module SQA
         def optimize_sharpe(returns_matrix)
           SQA::PortfolioOptimizer.maximum_sharpe(
             returns_matrix,
-            risk_free_rate: @options[:risk_free_rate]
+            risk_free_rate: options[:risk_free_rate]
           )
         end
 
         def unknown_optimization_method
-          puts "Unknown optimization method: #{@options[:method]}"
+          puts "Unknown optimization method: #{options[:method]}"
           exit 1
         end
       end

@@ -45,10 +45,12 @@ module SQA
         module_function
 
         def save_to_csv(headers, rows, filename)
-          CSV.open(filename, 'w') do |csv|
-            csv << headers
-            rows.each { |row| csv << round_csv_row(row) }
-          end
+          CSV.open(filename, 'w') { |csv| write_csv_rows(csv, headers, rows) }
+        end
+
+        def write_csv_rows(csv, headers, rows)
+          csv << headers
+          rows.each { |row| csv << round_csv_row(row) }
         end
 
         def round_csv_row(row)
@@ -99,19 +101,18 @@ module SQA
         end
 
         def build_table_rows(table_data, indicators)
-          rows = []
-          csv_rows = []
+          pairs = table_data[:timestamps].each_index.map { |idx| table_row_pair(table_data, indicators, idx) }
 
-          table_data[:timestamps].each_with_index do |timestamp, idx|
-            csv_row = csv_row_for(table_data, timestamp, idx)
-            display_row = display_row_for(table_data, timestamp, idx)
-            append_indicator_values(table_data, indicators, csv_row, display_row, idx)
+          pairs.empty? ? [[], []] : pairs.transpose
+        end
 
-            csv_rows << csv_row
-            rows << display_row
-          end
+        # @return [Array(Array, Array)] The display row and the CSV row for one date
+        def table_row_pair(table_data, indicators, idx)
+          csv_row = csv_row_for(table_data, idx)
+          display_row = display_row_for(table_data, idx)
+          append_indicator_values(table_data, indicators, csv_row, display_row, idx)
 
-          [rows, csv_rows]
+          [display_row, csv_row]
         end
 
         def append_indicator_values(table_data, indicators, csv_row, display_row, idx)
@@ -122,18 +123,18 @@ module SQA
           end
         end
 
-        def csv_row_for(table_data, timestamp, idx)
+        def csv_row_for(table_data, idx)
           [
-            timestamp.to_s,
+            table_data[:timestamps][idx].to_s,
             table_data[:prices][idx],
             table_data[:dollar_changes][idx],
             table_data[:percent_changes][idx]
           ]
         end
 
-        def display_row_for(table_data, timestamp, idx)
+        def display_row_for(table_data, idx)
           [
-            timestamp.to_s,
+            table_data[:timestamps][idx].to_s,
             ShowFormatting.format_price(table_data[:prices][idx]),
             ShowFormatting.format_change(table_data[:dollar_changes][idx]),
             ShowFormatting.format_percent(table_data[:percent_changes][idx])
@@ -221,23 +222,31 @@ module SQA
         private
 
         def title_for(stock)
-          has_name = stock.respond_to?(:name) && stock.name && !stock.name.empty?
-          company_name = has_name ? stock.name : @options[:ticker]
-          return @options[:ticker] if company_name == @options[:ticker]
+          ticker       = options[:ticker]
+          company_name = company_name_of(stock)
+          return ticker if company_name.nil? || company_name == ticker
 
-          "#{@options[:ticker]} - #{company_name}"
+          "#{ticker} - #{company_name}"
+        end
+
+        # @return [String, nil] The stock's name, or nil when it has none
+        def company_name_of(stock)
+          return unless stock.respond_to?(:name)
+
+          name = stock.name
+          name unless name.nil? || name.empty?
         end
 
         def print_show_subheader
-          indicators_str = if @options[:indicators].empty?
+          indicators_str = if options[:indicators].empty?
                              'No indicators'
                            else
-                             @options[:indicators].map(&:upcase).join(', ')
+                             options[:indicators].map(&:upcase).join(', ')
                            end
 
           puts <<~HEREDOC
 
-            Duration: Last #{@options[:timeframe]} days
+            Duration: Last #{options[:timeframe]} days
             Indicators: #{indicators_str}
 
           HEREDOC
@@ -246,15 +255,15 @@ module SQA
         def display_table(stock)
           table_data = build_table_data(stock)
 
-          headers, csv_headers = build_table_headers(@options[:indicators])
-          rows, csv_rows = build_table_rows(table_data, @options[:indicators])
+          headers, csv_headers = build_table_headers(options[:indicators])
+          rows, csv_rows = build_table_rows(table_data, options[:indicators])
 
           maybe_save_to_csv(csv_headers, csv_rows)
           render_table(headers, rows)
         end
 
         def build_table_data(stock)
-          start_idx = timeframe_start_idx(stock, @options[:timeframe])
+          start_idx = timeframe_start_idx(stock, options[:timeframe])
           timestamps = stock.df['timestamp'].to_a[start_idx..]
           prices = stock.df['adj_close_price'].to_a[start_idx..]
           dollar_changes, percent_changes = calculate_price_changes(prices)
@@ -266,18 +275,19 @@ module SQA
 
         def calculate_all_indicators(stock, start_idx)
           indicator_data = {}
-          @options[:indicators].each do |indicator|
+          options[:indicators].each do |indicator|
             indicator_data[indicator] =
-              calculate_indicator(stock, indicator, start_idx, @options[:timeframe])
+              calculate_indicator(stock, indicator, start_idx, options[:timeframe])
           end
           indicator_data
         end
 
         def maybe_save_to_csv(csv_headers, csv_rows)
-          return unless @options[:csv]
+          path = options[:csv]
+          return unless path
 
-          save_to_csv(csv_headers, csv_rows, @options[:csv])
-          puts "\nData saved to #{@options[:csv]}"
+          save_to_csv(csv_headers, csv_rows, path)
+          puts "\nData saved to #{path}"
         end
 
         def render_table(headers, rows)
