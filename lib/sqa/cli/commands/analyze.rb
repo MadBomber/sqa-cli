@@ -286,7 +286,7 @@ module SQA
           dates   = stock.df['timestamp'].to_a
           results = collect_results(stock, dates)
 
-          print_header data_line(@options[:ticker], dates)
+          print_header data_line(options[:ticker], dates)
           print_summary(results)
           results.each_key { |key| print_details(key, results[key]) }
           puts "\nEducational analysis only — not trading advice."
@@ -295,7 +295,7 @@ module SQA
         private
 
         def resolved_methods
-          @options[:methods].include?('all') ? %w[fpop regime seasonal] : @options[:methods]
+          options[:methods].include?('all') ? %w[fpop regime seasonal] : options[:methods]
         end
 
         # @return [Hash{Symbol => Hash}] report per method, in SECTIONS order
@@ -306,8 +306,8 @@ module SQA
                   .to_h { |key, (_, builder, _)| [key, send(builder, stock, dates)] }
         end
 
-        def build_fpop(stock, dates) = fpop_report(stock.df['adj_close_price'].to_a, dates, @options[:fpop_periods])
-        def build_regime(stock, dates) = regime_report(stock, dates, @options[:regime_window])
+        def build_fpop(stock, dates) = fpop_report(stock.df['adj_close_price'].to_a, dates, options[:fpop_periods])
+        def build_regime(stock, dates) = regime_report(stock, dates, options[:regime_window])
         def build_seasonal(stock, dates) = seasonal_report(stock, dates.last)
 
         def print_details(key, report)

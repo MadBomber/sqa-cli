@@ -6,6 +6,10 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
+### Changed
+- `sqa` dependency floor: `>= 0.0.39`, the first released `sqa` backed by the
+  SQLite stores.
+
 ### Added
 - `sqa chart` draws a price chart inline in iTerm2: candlesticks (or `--type line`) with
   moving averages (`--sma 20,50`, or `none`) over a volume panel, for the last `--days`

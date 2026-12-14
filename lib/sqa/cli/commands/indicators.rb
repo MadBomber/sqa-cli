@@ -39,7 +39,7 @@ module SQA
 
           indicators = available_indicators
 
-          if @options[:grouped]
+          if options[:grouped]
             display_grouped_indicators(indicators)
           else
             display_flat_list(indicators)
@@ -61,10 +61,7 @@ module SQA
         def display_flat_list(indicators)
           puts "\nTotal: #{indicators.size} indicators\n\n"
 
-          # Display in columns
-          indicators.map(&:to_s).each_slice(6).each do |slice|
-            puts "  #{slice.join(', ')}"
-          end
+          print_columns(indicators)
 
           puts "\nUse 'sqa indicators --grouped' to see indicators organized by category."
         end
@@ -76,19 +73,23 @@ module SQA
 
           groups.each do |category, items|
             print_section category
-            items.each_slice(6).each do |slice|
-              puts "  #{slice.join(', ')}"
-            end
+            print_columns(items)
             puts
           end
         end
 
         def categorize_indicators(indicators)
-          grouped = CATEGORY_MATCHERS.transform_values do |matcher|
-            indicators.select { |i| matches_category?(matcher, i) }
-          end
-
+          grouped = CATEGORY_MATCHERS.transform_values { |matcher| indicators_in(matcher, indicators) }
           grouped.reject { |_, items| items.empty? }
+        end
+
+        def indicators_in(matcher, indicators)
+          indicators.select { |indicator| matches_category?(matcher, indicator) }
+        end
+
+        # Prints names six to a line, indented.
+        def print_columns(names)
+          names.each_slice(6) { |slice| puts "  #{slice.join(', ')}" }
         end
 
         def matches_category?(matcher, indicator)

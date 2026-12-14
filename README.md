@@ -140,7 +140,7 @@ sqa optimize --tickers AAPL,MSFT,GOOGL --method sharpe
 ### Running Tests
 
 ```bash
-bundle exec rake test
+asgard test
 ```
 
 Or run tests directly:
@@ -152,25 +152,25 @@ ruby -Ilib:test test/sqa/cli/version_test.rb
 ### Running Linters
 
 ```bash
-bundle exec rake rubocop
+asgard rubocop_check
 ```
 
 ### Auto-correct Linting Issues
 
 ```bash
-bundle exec rake rubocop:autocorrect
+asgard rubocop_fix
 ```
 
 ### Run All Tests and Linters
 
 ```bash
-bundle exec rake all
+asgard all
 ```
 
 ### Interactive Console
 
 ```bash
-bundle exec rake console
+asgard console
 ```
 
 ## SQA Ecosystem
@@ -220,7 +220,7 @@ sqa-cli/
 │           └── commands/
 │               └── base_test.rb
 ├── Gemfile                          # Dependencies
-├── Rakefile                         # Rake tasks
+├── .loki                            # asgard tasks
 └── README.md                        # This file
 ```
 
@@ -295,7 +295,7 @@ Bug reports and pull requests are welcome at https://github.com/MadBomber/sqa-cl
 ### Build the Gem
 
 ```bash
-rake build
+asgard build
 ```
 
 This creates `pkg/sqa-cli-X.Y.Z.gem`.
@@ -303,7 +303,7 @@ This creates `pkg/sqa-cli-X.Y.Z.gem`.
 ### Install Locally
 
 ```bash
-rake install
+asgard install
 ```
 
 ### Release to RubyGems
@@ -317,7 +317,7 @@ gem signin
 Then release:
 
 ```bash
-rake release
+asgard release
 ```
 
 This will:

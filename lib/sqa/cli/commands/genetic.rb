@@ -11,6 +11,8 @@ module SQA
       # function of (period, buy_threshold, sell_threshold), independent of
       # command options.
       module GeneticRsiStrategyFactory
+        GENE_NAMES = %i[period buy_threshold sell_threshold].freeze
+
         module_function
 
         def create_rsi_strategy(period:, buy_threshold:, sell_threshold:)
@@ -68,9 +70,10 @@ module SQA
 
         def print_evolution_results(best)
           puts "\nBest Parameters Found:"
-          puts "  RSI Period: #{best.genes[:period]}"
-          puts "  Buy Threshold: #{best.genes[:buy_threshold]}"
-          puts "  Sell Threshold: #{best.genes[:sell_threshold]}"
+          genes = best.genes
+          puts "  RSI Period: #{genes[:period]}"
+          puts "  Buy Threshold: #{genes[:buy_threshold]}"
+          puts "  Sell Threshold: #{genes[:sell_threshold]}"
           puts "  Fitness (Total Return): #{best.fitness.round(2)}%"
         end
 
@@ -113,7 +116,7 @@ module SQA
 
         def execute
           stock = load_stock
-          print_header "Genetic Programming: Evolving RSI Strategy for #{@options[:ticker]}"
+          print_header "Genetic Programming: Evolving RSI Strategy for #{options[:ticker]}"
 
           program = configured_genetic_program(stock)
           best = evolve_program(program)
@@ -126,7 +129,7 @@ module SQA
 
         def configured_genetic_program(stock)
           program = build_genetic_program(stock)
-          print_gene_constraints(@options)
+          print_gene_constraints(options)
           define_genes(program)
           define_fitness(program, stock)
           program
@@ -145,18 +148,18 @@ module SQA
         def build_genetic_program(stock)
           SQA::GeneticProgram.new(
             stock: stock,
-            population_size: @options[:population],
-            generations: @options[:generations],
-            mutation_rate: @options[:mutation_rate],
-            crossover_rate: @options[:crossover_rate]
+            population_size: options[:population],
+            generations: options[:generations],
+            mutation_rate: options[:mutation_rate],
+            crossover_rate: options[:crossover_rate]
           )
         end
 
         def define_genes(program)
           program.define_genes(
-            period: (@options[:min_period]..@options[:max_period]).to_a,
-            buy_threshold: (@options[:min_buy]..@options[:max_buy]).to_a,
-            sell_threshold: (@options[:min_sell]..@options[:max_sell]).to_a
+            period: (options[:min_period]..options[:max_period]).to_a,
+            buy_threshold: (options[:min_buy]..options[:max_buy]).to_a,
+            sell_threshold: (options[:min_sell]..options[:max_sell]).to_a
           )
         end
 
@@ -167,25 +170,17 @@ module SQA
         end
 
         def evaluate_fitness(stock, genes)
-          strategy = create_rsi_strategy(
-            period: genes[:period],
-            buy_threshold: genes[:buy_threshold],
-            sell_threshold: genes[:sell_threshold]
-          )
+          strategy = create_rsi_strategy(**genes.slice(*GENE_NAMES))
 
           results = run_fitness_backtest(stock, strategy)
           results.total_return
         rescue StandardError => e
-          puts "  Backtest failed for #{genes}: #{e.message}" if @options[:verbose]
+          puts "  Backtest failed for #{genes}: #{e.message}" if options[:verbose]
           -100.0
         end
 
         def run_best_strategy_backtest(stock, best)
-          best_strategy = create_rsi_strategy(
-            period: best.genes[:period],
-            buy_threshold: best.genes[:buy_threshold],
-            sell_threshold: best.genes[:sell_threshold]
-          )
+          best_strategy = create_rsi_strategy(**best.genes.slice(*GENE_NAMES))
 
           results = run_fitness_backtest(stock, best_strategy)
           print_results(results)

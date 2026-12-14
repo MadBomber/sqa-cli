@@ -44,7 +44,7 @@ Gem::Specification.new do |spec|
   spec.add_dependency 'myway_config'  # XDG-aware configuration management (extends anyway_config)
   spec.add_dependency 'nokogiri'
   spec.add_dependency 'thor', '~> 1.3'
-  spec.add_dependency 'sqa', '>= 0.1.0' # first release backed by the SQLite stores
+  spec.add_dependency 'sqa', '>= 0.0.39' # first release backed by the SQLite stores
   spec.add_dependency 'sqa-chart', '>= 0.1.0' # `sqa chart`: Vega-Lite charts via vl-convert + imgcat
   spec.add_dependency 'pastel', '~> 0.8'
   spec.add_dependency 'tty-table', '~> 0.12'
@@ -57,8 +57,7 @@ Gem::Specification.new do |spec|
   spec.add_development_dependency 'minitest-mock' # Minitest::Mock / #stub, split out of minitest in 5.27
   spec.add_development_dependency 'minitest-reporters', '~> 1.6'
   spec.add_development_dependency 'racc' # flog/flay transitively need this on Ruby 4+
-  spec.add_development_dependency 'reek' # code smell gate (rake reek_check)
-  spec.add_development_dependency 'rake', '~> 13.0'
+  spec.add_development_dependency 'reek' # code smell gate (asgard reek_check)
   spec.add_development_dependency 'rubocop'
   spec.add_development_dependency 'rubocop-minitest', '~> 0.35'
   spec.add_development_dependency 'simplecov'

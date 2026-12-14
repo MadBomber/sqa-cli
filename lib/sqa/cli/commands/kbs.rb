@@ -85,32 +85,36 @@ module SQA
       # KBS strategies evaluate. Extracted from Kbs because vector construction
       # is a pure function of the stock's data, independent of command options.
       module KbsVectorBuilder
+        # The oldest-first price columns the indicators are computed from.
+        PriceSeries = Data.define(:prices, :volumes, :highs, :lows) do
+          # @param df [SQA::DataFrame]
+          # @return [PriceSeries]
+          def self.from_df(df)
+            new(prices: df['adj_close_price'].to_a, highs: df['high_price'].to_a,
+                lows: df['low_price'].to_a, volumes: df['volume'].to_a)
+          end
+        end
+
         module_function
 
         def build_data_vector(stock)
-          prices = stock.df['adj_close_price'].to_a
-          highs = stock.df['high_price'].to_a
-          lows = stock.df['low_price'].to_a
+          series = PriceSeries.from_df(stock.df)
 
           require 'ostruct'
-          OpenStruct.new(
-            base_vector_fields(stock, prices, highs, lows).merge(indicator_fields(prices, highs, lows))
-          )
+          OpenStruct.new(series.to_h.merge(indicator_fields(series)))
         end
 
-        def base_vector_fields(stock, prices, highs, lows)
-          { prices: prices, volumes: stock.df['volume'].to_a, highs: highs, lows: lows }
-        end
-
-        def indicator_fields(prices, highs, lows)
+        def indicator_fields(series)
+          prices = series.prices
           {
             rsi: SQAI.rsi(prices, period: 14),
             macd: SQAI.macd(prices)
-          }.merge(stochastic_and_bollinger_fields(prices, highs, lows))
+          }.merge(stochastic_and_bollinger_fields(series))
         end
 
-        def stochastic_and_bollinger_fields(prices, highs, lows)
-          stoch = SQAI.stoch(highs, lows, prices)
+        def stochastic_and_bollinger_fields(series)
+          prices = series.prices
+          stoch  = SQAI.stoch(series.highs, series.lows, prices)
           bbands = SQAI.bbands(prices)
 
           {
@@ -138,17 +142,12 @@ module SQA
 
         def execute
           stock = load_stock
-          print_header "Knowledge-Based Strategy (RETE) for #{@options[:ticker]}"
+          print_header "Knowledge-Based Strategy (RETE) for #{options[:ticker]}"
 
           strategy = build_strategy
           maybe_print_rules(strategy)
 
-          vector = build_data_vector(stock)
-
-          print_section 'Executing Strategy'
-          signal = strategy.execute(vector)
-          puts "\nGenerated Signal: #{signal.to_s.upcase}"
-
+          print_signal(strategy, build_data_vector(stock))
           maybe_print_facts(strategy)
           maybe_run_backtest(stock, strategy)
         end
@@ -156,7 +155,7 @@ module SQA
         private
 
         def build_strategy
-          case @options[:rules]
+          case options[:rules]
           when 'custom'
             create_custom_strategy
           when 'minimal'
@@ -166,22 +165,28 @@ module SQA
           end
         end
 
+        def print_signal(strategy, vector)
+          print_section 'Executing Strategy'
+          signal = strategy.execute(vector)
+          puts "\nGenerated Signal: #{signal.to_s.upcase}"
+        end
+
         def maybe_print_rules(strategy)
-          return unless @options[:show_rules]
+          return unless options[:show_rules]
 
           print_section 'Loaded Rules'
           strategy.print_rules
         end
 
         def maybe_print_facts(strategy)
-          return unless @options[:show_facts]
+          return unless options[:show_facts]
 
           puts "\nAsserted Facts:"
           strategy.print_facts
         end
 
         def maybe_run_backtest(stock, strategy)
-          return unless @options[:backtest]
+          return unless options[:backtest]
 
           print_section 'Backtesting KBS Strategy'
 

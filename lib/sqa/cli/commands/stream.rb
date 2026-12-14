@@ -25,9 +25,12 @@ module SQA
         def print_signal_breakdown(signals_received)
           puts "\nSignal Breakdown:"
           %i[buy sell hold].each do |signal|
-            count = signals_received.count { |s| s[:signal] == signal }
-            puts "  #{signal.to_s.upcase}: #{count}"
+            puts "  #{signal.to_s.upcase}: #{count_signal(signals_received, signal)}"
           end
+        end
+
+        def count_signal(signals_received, signal)
+          signals_received.count { |s| s[:signal] == signal }
         end
 
         def print_last_signals(signals_received)
@@ -43,6 +46,32 @@ module SQA
         Uses historical data to simulate live price updates.
       TEXT
 
+      # Volume used when the history has none for a price.
+      STREAM_DEFAULT_VOLUME = 1_000_000
+
+      # The slice of history replayed as live updates: prices and volumes,
+      # oldest first, index-aligned.
+      StreamSimulationSeries = Data.define(:prices, :volumes) do
+        def size = prices.size
+
+        # Yields price, volume and StreamPosition for each update, in order.
+        def each_update
+          total = size
+          prices.each_with_index do |price, idx|
+            yield price, volumes[idx] || STREAM_DEFAULT_VOLUME, StreamPosition.new(index: idx, total: total)
+          end
+        end
+      end
+
+      # Where one update falls in the replay: zero-based index of total.
+      StreamPosition = Data.define(:index, :total) do
+        # Progress is reported on every tenth update, starting with the first.
+        def milestone? = (index % 10).zero?
+
+        # @return [String] One-based "n/total"
+        def to_s = "#{index + 1}/#{total}"
+      end
+
       # Stream command - Simulate real-time price streaming
       class Stream < Base
         include StreamSummaryReport
@@ -53,71 +82,77 @@ module SQA
 
         def execute
           stock = load_stock
-          print_header "Real-Time Streaming Simulation for #{@options[:ticker]}"
+          print_header "Real-Time Streaming Simulation for #{options[:ticker]}"
 
           print_stream_configuration
           stream = build_stream
           signals_received = attach_signal_callback(stream)
-
-          sim_prices, sim_volumes = simulation_series(stock)
-
-          print_section 'Starting Stream...'
-          simulate_updates(stream, sim_prices, sim_volumes)
+          series = run_simulation(stream, stock)
 
           print_section 'Streaming Summary'
-          print_streaming_summary(sim_prices, signals_received)
+          print_streaming_summary(series.prices, signals_received)
         end
 
         private
 
         def print_stream_configuration
           puts "\nConfiguration:"
-          puts "  Strategies: #{@options[:strategies].join(', ')}"
-          puts "  Window Size: #{@options[:window]}"
-          puts "  Simulated Updates: #{@options[:updates]}"
+          puts "  Strategies: #{options[:strategies].join(', ')}"
+          puts "  Window Size: #{options[:window]}"
+          puts "  Simulated Updates: #{options[:updates]}"
         end
 
         def build_stream
-          strategy_classes = @options[:strategies].map do |name|
+          strategy_classes = options[:strategies].map do |name|
             resolve_strategy(name)
           end
 
           SQA::Stream.new(
-            ticker: @options[:ticker],
+            ticker: options[:ticker],
             strategies: strategy_classes,
-            window_size: @options[:window]
+            window_size: options[:window]
           )
         end
 
         def attach_signal_callback(stream)
           signals_received = []
           stream.on_signal do |signal, data|
-            signals_received << { signal: signal, price: data[:price], time: Time.now }
-            puts "  => Signal: #{signal.to_s.upcase} at $#{data[:price].round(2)} (#{data[:strategy]})"
+            price, strategy = data.values_at(:price, :strategy)
+            signals_received << { signal: signal, price: price, time: Time.now }
+            puts "  => Signal: #{signal.to_s.upcase} at $#{price.round(2)} (#{strategy})"
           end
           signals_received
         end
 
-        def simulation_series(stock)
-          prices = stock.df['adj_close_price'].to_a
-          volumes = stock.df['volume'].to_a
+        # @return [StreamSimulationSeries] The series that was replayed
+        def run_simulation(stream, stock)
+          series = simulation_series(stock)
 
-          start_idx = [prices.size - @options[:updates] - @options[:window], 0].max
-          [prices[start_idx..], volumes[start_idx..]]
+          print_section 'Starting Stream...'
+          simulate_updates(stream, series)
+          series
         end
 
-        def simulate_updates(stream, sim_prices, sim_volumes)
-          sim_prices.each_with_index do |price, idx|
-            volume = sim_volumes[idx] || 1_000_000
+        def simulation_series(stock)
+          df      = stock.df
+          prices  = df['adj_close_price'].to_a
+          volumes = df['volume'].to_a
+
+          start_idx = [prices.size - options[:updates] - options[:window], 0].max
+          StreamSimulationSeries.new(prices: prices[start_idx..], volumes: volumes[start_idx..])
+        end
+
+        def simulate_updates(stream, series)
+          series.each_update do |price, volume, position|
             stream.update(price: price, volume: volume, timestamp: Time.now)
-            print_update_progress(price, volume, idx, sim_prices.size)
+            print_update_progress(price, volume, position)
           end
         end
 
-        def print_update_progress(price, volume, idx, total)
-          return unless (idx % 10).zero? && @options[:verbose]
+        def print_update_progress(price, volume, position)
+          return unless position.milestone? && options[:verbose]
 
-          puts "  Update #{idx + 1}/#{total}: Price=$#{price.round(2)}, Volume=#{volume}"
+          puts "  Update #{position}: Price=$#{price.round(2)}, Volume=#{volume}"
         end
 
         STRATEGY_CLASSES = {
