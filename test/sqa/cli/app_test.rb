@@ -140,6 +140,26 @@ module SQA
         assert_empty options_for(Commands::Refresh, 'refresh')[:tickers]
         assert_equal %w[nvda amd], options_for(Commands::Refresh, 'refresh', 'NVDA', 'amd')[:tickers]
         assert_equal %w[nvda amd], options_for(Commands::Refresh, 'refresh', 'NVDA,AMD')[:tickers]
+        assert options_for(Commands::Refresh, 'refresh', '--rotate')[:rotate]
+        refute options_for(Commands::Refresh, 'refresh')[:rotate]
+        assert_equal %w[fmp yahoo_finance],
+                     options_for(Commands::Refresh, 'refresh', 'nvda', '-s', 'fmp,yahoo_finance')[:sources]
+      end
+
+      def test_refresh_sources_leave_the_tickers_after_them_alone
+        options = options_for(Commands::Refresh, 'refresh', '--rotate', '--sources', 'alpha_vantage', 'rnmby')
+
+        assert_equal %w[alpha_vantage], options[:sources]
+        assert_equal %w[rnmby], options[:tickers]
+      end
+
+      def test_a_mistyped_option_is_refused_not_taken_as_a_ticker
+        Commands::Refresh.stub(:new, ->(*) { flunk 'refresh ran' }) do
+          _, err, status = run_app('refresh', '--retate')
+
+          assert_match(/Unknown switches "--retate"/, err)
+          assert_equal 1, status
+        end
       end
 
       def test_numeric_options_keep_their_declared_type

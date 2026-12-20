@@ -48,6 +48,10 @@ module SQA
 
       HELP_FLAGS = %w[-h --help].freeze
 
+      # A mistyped option (sqa refresh --retate) is refused, not taken as a
+      # ticker or other argument.
+      check_unknown_options!
+
       class << self
         # A failed command exits non-zero instead of returning quietly.
         def exit_on_failure? = true
@@ -135,6 +139,10 @@ module SQA
 
       desc 'refresh [TICKER...]', 'Download newer daily prices into sqa.db (all stored stocks by default)'
       long_desc Commands::Refresh::DESCRIPTION, wrap: false
+      opt Commands::Refresh, :rotate, aliases: '-r', type: :boolean,
+                                      desc: 'One ticker at a time across the sources, instead of Alpaca batches'
+      opt Commands::Refresh, :sources, aliases: '-s', type: :string, banner: 'alpaca,fmp,...',
+                                       desc: 'With --rotate: price sources to rotate through, in order'
       def refresh(*tickers) = run_command(Commands::Refresh, tickers:)
 
       desc 'analyze', 'Run various analysis methods (FPOP, regime, seasonal)'

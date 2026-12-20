@@ -81,7 +81,7 @@ sqa <command> [options]
 **Chart Commands** (via [sqa-chart](https://github.com/MadBomber/sqa-chart)):
 - `chart` - Draw a price chart inline in iTerm2 (needs `vl-convert` and `imgcat`)
 - `dashboard` - Write an interactive HTML dashboard and open it in the browser
-- `refresh` - Download newer daily prices into sqa.db (every stored stock, or the tickers named)
+- `refresh` - Download newer daily prices into sqa.db (every stored stock, or the tickers named), from Alpaca in batches of up to 100 tickers; `--rotate` spreads one-ticker requests across all four sources instead
 
 **Analysis Commands:**
 - `analyze` - Run various analysis methods (FPOP, regime, seasonal)
@@ -112,6 +112,7 @@ sqa dashboard -t KO -d 1095 -p spy,pep  # three years, two peers
 sqa dashboard -t IBM --no-open -o ibm.html
 sqa refresh                            # bring every stock in sqa.db up to date
 sqa refresh nvda amd                    # just these (downloads full history the first time)
+sqa refresh --rotate                   # one ticker at a time across alpaca, yahoo_finance, fmp, alpha_vantage
 
 # Run stock analysis
 sqa analyze --ticker AAPL --methods all

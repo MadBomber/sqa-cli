@@ -7,10 +7,20 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 ### Added
-- `sqa refresh [TICKER...]` downloads newer daily prices into sqa.db through
-  `SQA::Stock.new`: every stock already in the store when no tickers are named, otherwise
-  the named tickers (full history the first time). One line per ticker reports the bars
-  added, "up to date", or the error that skipped it; a failure does not stop the rest.
+- `sqa refresh [TICKER...]` downloads newer daily prices into sqa.db: every stock already
+  in the store when no tickers are named, otherwise the named tickers (full history the
+  first time). By default every stale ticker comes from Alpaca (needs `APCA_API_KEY_ID`
+  and `APCA_API_SECRET_KEY`): tickers whose newest stored bar falls on the same day share
+  `SQA::DataFrame::Alpaca.recent_many` calls of up to 100 tickers each, so the whole store
+  updates in a few requests. A new ticker is downloaded on its own with `SQA::Stock.new`.
+  `--rotate` fetches one ticker at a time instead, dealing tickers across the price sources
+  (`--sources`, default `alpaca,yahoo_finance,fmp,alpha_vantage`): the first ticker goes
+  to the first source, the next to the next. A ticker one source cannot serve is tried on
+  the others; a source that answers with a rate limit or used-up quota is dropped for the
+  rest of the run. Either way a ticker that already has the last completed session is
+  skipped without a request. One line per ticker reports the bars added and the source,
+  or says plainly that it is still stale. The Alpaca batches need `sqa` 0.0.40
+  (unreleased; use the dev bundle until then).
 
 ## [0.2.0] - 2026-12-14
 ### Added
