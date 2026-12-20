@@ -6,6 +6,8 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
+
+## [0.2.1] - 2026-12-20
 ### Added
 - `sqa refresh [TICKER...]` downloads newer daily prices into sqa.db: every stock already
   in the store when no tickers are named, otherwise the named tickers (full history the
@@ -19,8 +21,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   the others; a source that answers with a rate limit or used-up quota is dropped for the
   rest of the run. Either way a ticker that already has the last completed session is
   skipped without a request. One line per ticker reports the bars added and the source,
-  or says plainly that it is still stale. The Alpaca batches need `sqa` 0.0.40
-  (unreleased; use the dev bundle until then).
+  or says plainly that it is still stale.
+
+### Changed
+- Require `sqa >= 0.0.40`, the first `sqa` with `SQA::DataFrame::Alpaca`.
+- Unknown options are refused, with a suggestion, instead of being taken as arguments
+  (`sqa refresh --retate` used to try to download a ticker named `--retate`).
 
 ## [0.2.0] - 2026-12-14
 ### Added
@@ -124,7 +130,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Comprehensive test suite using Minitest
 - Code quality checks with RuboCop
 
-[Unreleased]: https://github.com/madbomber/sqa-cli/compare/v0.2.0...HEAD
+[Unreleased]: https://github.com/madbomber/sqa-cli/compare/v0.2.1...HEAD
+[0.2.1]: https://github.com/madbomber/sqa-cli/compare/v0.2.0...v0.2.1
 [0.2.0]: https://github.com/madbomber/sqa-cli/compare/v0.1.0...v0.2.0
 [0.1.0]: https://github.com/madbomber/sqa-cli/releases/tag/v0.1.0
 [0.0.2]: https://github.com/madbomber/sqa-cli/releases/tag/v0.0.2

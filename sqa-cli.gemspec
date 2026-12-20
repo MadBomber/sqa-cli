@@ -44,7 +44,7 @@ Gem::Specification.new do |spec|
   spec.add_dependency 'myway_config'  # XDG-aware configuration management (extends anyway_config)
   spec.add_dependency 'nokogiri'
   spec.add_dependency 'thor', '~> 1.3'
-  spec.add_dependency 'sqa', '>= 0.0.39' # first release backed by the SQLite stores
+  spec.add_dependency 'sqa', '>= 0.0.40' # SQA::DataFrame::Alpaca, for `sqa refresh`'s batches
   spec.add_dependency 'sqa-chart', '>= 0.1.0' # `sqa chart`: Vega-Lite charts via vl-convert + imgcat
   spec.add_dependency 'pastel', '~> 0.8'
   spec.add_dependency 'tty-table', '~> 0.12'
