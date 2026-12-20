@@ -6,6 +6,11 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
+### Added
+- `sqa refresh [TICKER...]` downloads newer daily prices into sqa.db through
+  `SQA::Stock.new`: every stock already in the store when no tickers are named, otherwise
+  the named tickers (full history the first time). One line per ticker reports the bars
+  added, "up to date", or the error that skipped it; a failure does not stop the rest.
 
 ## [0.2.0] - 2026-12-14
 ### Added

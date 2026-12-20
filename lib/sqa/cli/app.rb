@@ -13,6 +13,7 @@ require_relative 'commands/indicators'
 require_relative 'commands/kbs'
 require_relative 'commands/optimize'
 require_relative 'commands/pattern'
+require_relative 'commands/refresh'
 require_relative 'commands/show'
 require_relative 'commands/stream'
 
@@ -132,6 +133,10 @@ module SQA
       opt Commands::Dashboard, :refresh, type: :boolean, desc: 'Download newer prices for the ticker, peers and SPY first'
       def dashboard = run_command(Commands::Dashboard)
 
+      desc 'refresh [TICKER...]', 'Download newer daily prices into sqa.db (all stored stocks by default)'
+      long_desc Commands::Refresh::DESCRIPTION, wrap: false
+      def refresh(*tickers) = run_command(Commands::Refresh, tickers:)
+
       desc 'analyze', 'Run various analysis methods (FPOP, regime, seasonal)'
       long_desc Commands::ANALYZE_DESCRIPTION, wrap: false
       opt Commands::Analyze, :methods, aliases: '-m', type: :array, banner: Commands::Analyze::METHODS.join(','),
@@ -217,10 +222,11 @@ module SQA
         # the process reports it on stderr and exits non-zero.
         #
         # @param command_class [Class] A {SQA::CLI::Commands::Base} subclass
+        # @param arguments [Hash] positional arguments, merged over the options
         # @return [void]
-        def run_command(command_class)
+        def run_command(command_class, **arguments)
           require 'sqa' if command_class.uses_sqa?
-          command_class.new(options).execute
+          command_class.new(options.to_h.transform_keys(&:to_sym).merge(arguments)).execute
         rescue LoadError, StandardError => e
           say_error(e.backtrace.first(5).join("\n")) if options[:verbose]
           raise Thor::Error, "Error executing command: #{e.message}"

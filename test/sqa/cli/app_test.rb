@@ -82,7 +82,8 @@ module SQA
       def test_every_command_is_registered_with_a_summary_and_description
         commands = App.commands.except('help', 'tree', 'version')
 
-        assert_equal %w[analyze backtest chart dashboard finviz genetic indicators kbs optimize pattern show stream], commands.keys.sort
+        expected = %w[analyze backtest chart dashboard finviz genetic indicators kbs optimize pattern refresh show stream]
+        assert_equal expected, commands.keys.sort
         commands.each_value do |command|
           refute_empty command.description
           refute_empty command.long_description.to_s.strip, "#{command.name} has no long description"
@@ -133,6 +134,12 @@ module SQA
         assert_equal %w[sma rsi], options_for(Commands::Show, 'show', '-i', 'SMA', 'rsi')[:indicators]
         assert_equal %w[AAPL MSFT], options_for(Commands::Optimize, 'optimize', '--tickers', 'aapl,msft')[:tickers]
         assert_equal %w[RSI MACD], options_for(Commands::Stream, 'stream', '-s', 'RSI,MACD')[:strategies]
+      end
+
+      def test_refresh_takes_tickers_as_arguments
+        assert_empty options_for(Commands::Refresh, 'refresh')[:tickers]
+        assert_equal %w[nvda amd], options_for(Commands::Refresh, 'refresh', 'NVDA', 'amd')[:tickers]
+        assert_equal %w[nvda amd], options_for(Commands::Refresh, 'refresh', 'NVDA,AMD')[:tickers]
       end
 
       def test_numeric_options_keep_their_declared_type
