@@ -82,7 +82,8 @@ module SQA
       def test_every_command_is_registered_with_a_summary_and_description
         commands = App.commands.except('help', 'tree', 'version')
 
-        expected = %w[analyze backtest chart dashboard finviz genetic indicators kbs optimize pattern refresh show stream]
+        expected = %w[analyze backtest chart dashboard finviz genetic indicators kbs movers optimize pattern
+                      refresh show stream]
         assert_equal expected, commands.keys.sort
         commands.each_value do |command|
           refute_empty command.description
@@ -176,6 +177,8 @@ module SQA
         assert_equal 7, options_for(Commands::Pattern, 'pattern', '-w', '7')[:window]
         assert options_for(Commands::Kbs, 'kbs', '--show-rules')[:show_rules]
         assert_equal 'variance', options_for(Commands::Optimize, 'optimize', '-m', 'variance')[:method]
+        assert_equal '3m', options_for(Commands::Movers, 'movers', '-p', '3m')[:period]
+        assert_in_delta 1.5, options_for(Commands::Movers, 'movers', '--min-volume', '1.5')[:min_volume]
       end
 
       def test_an_invalid_enum_value_fails_before_the_command_runs

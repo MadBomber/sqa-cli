@@ -6,6 +6,15 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
+### Added
+- `sqa movers` ranks the stocks already in sqa.db by their return over a period
+  (`--period 1d|1w|1m|3m|6m|1y`, trading days; default `1w`) and shows the top
+  gainers and losers (`--top`, default 10; `--gainers` or `--losers` for one board),
+  each with its 1-day, 1-week, 1-month and 3-month returns and its latest volume
+  against its 20-day average. `--min-volume RATIO` keeps only moves on heavy trading;
+  `--csv FILE` saves both boards. Reads only `SQA::Store.market` and never downloads:
+  stocks whose newest price is older than the newest in the store are left out and
+  named, with a pointer to `sqa refresh`.
 
 ## [0.2.1] - 2026-12-20
 ### Added

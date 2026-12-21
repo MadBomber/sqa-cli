@@ -11,6 +11,7 @@ require_relative 'commands/finviz'
 require_relative 'commands/genetic'
 require_relative 'commands/indicators'
 require_relative 'commands/kbs'
+require_relative 'commands/movers'
 require_relative 'commands/optimize'
 require_relative 'commands/pattern'
 require_relative 'commands/refresh'
@@ -144,6 +145,18 @@ module SQA
       opt Commands::Refresh, :sources, aliases: '-s', type: :string, banner: 'alpaca,fmp,...',
                                        desc: 'With --rotate: price sources to rotate through, in order'
       def refresh(*tickers) = run_command(Commands::Refresh, tickers:)
+
+      desc 'movers', 'Rank the stocks in sqa.db: top gainers and losers over a period'
+      long_desc Commands::Movers::DESCRIPTION, wrap: false
+      opt Commands::Movers, :period, aliases: '-p', type: :string, enum: Commands::Movers::PERIODS.keys,
+                                     banner: 'PERIOD', desc: 'Period to rank by'
+      opt Commands::Movers, :top, aliases: '-n', type: :numeric, banner: 'COUNT', desc: 'Stocks to show on each board'
+      opt Commands::Movers, :min_volume, type: :numeric, banner: 'RATIO',
+                                         desc: 'Only stocks whose latest volume is at least RATIO x their 20-day average'
+      opt Commands::Movers, :gainers, aliases: '-g', type: :boolean, desc: 'Show only the gainers'
+      opt Commands::Movers, :losers, aliases: '-l', type: :boolean, desc: 'Show only the losers'
+      opt Commands::Movers, :csv, type: :string, banner: 'FILE', desc: 'Save both boards to a CSV file'
+      def movers = run_command(Commands::Movers)
 
       desc 'analyze', 'Run various analysis methods (FPOP, regime, seasonal)'
       long_desc Commands::ANALYZE_DESCRIPTION, wrap: false

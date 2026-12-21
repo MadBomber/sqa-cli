@@ -148,6 +148,7 @@ nav:
     - Sample Data: data.md
     - Commands:
       - Analyze: commands/analyze.md
+      - Movers: commands/movers.md
       - Backtest: commands/backtest.md
       - Pattern Discovery: commands/pattern.md
       - Genetic Programming: commands/genetic.md

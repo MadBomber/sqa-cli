@@ -84,6 +84,7 @@ sqa <command> [options]
 - `refresh` - Download newer daily prices into sqa.db (every stored stock, or the tickers named), from Alpaca in batches of up to 100 tickers; `--rotate` spreads one-ticker requests across all four sources instead
 
 **Analysis Commands:**
+- `movers` - Rank the stocks in sqa.db: top gainers and losers over 1d/1w/1m/3m/6m/1y, with volume against the 20-day average
 - `analyze` - Run various analysis methods (FPOP, regime, seasonal)
 - `backtest` - Run strategy backtests on historical data
 - `genetic` - Evolve strategy parameters using genetic programming
@@ -113,6 +114,11 @@ sqa dashboard -t IBM --no-open -o ibm.html
 sqa refresh                            # bring every stock in sqa.db up to date
 sqa refresh nvda amd                    # just these (downloads full history the first time)
 sqa refresh --rotate                   # one ticker at a time across alpaca, yahoo_finance, fmp, alpha_vantage
+
+# Winners and losers among the stocks in sqa.db
+sqa movers                              # top 10 each way over the last week
+sqa movers -p 1d -n 20                  # today's 20 biggest moves each way
+sqa movers -p 3m --losers --min-volume 2
 
 # Run stock analysis
 sqa analyze --ticker AAPL --methods all
