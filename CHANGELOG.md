@@ -6,11 +6,45 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
+
+## [0.2.2] - 2026-12-21
+### Changed
+- `sqa refresh` now runs `SQA::Refresh` (or `SQA::Refresh::Rotating` with
+  `--rotate`) from `sqa`, where its batching, rotation and outcome code moved;
+  the command only picks one and prints the lines and the tally. Output and
+  options are unchanged. Needs the `sqa` 0.0.40 checkout (`asgard dev`) until
+  0.0.40 is released.
+
 ### Added
-- `sqa refresh [TICKER...]` downloads newer daily prices into sqa.db through
-  `SQA::Stock.new`: every stock already in the store when no tickers are named, otherwise
-  the named tickers (full history the first time). One line per ticker reports the bars
-  added, "up to date", or the error that skipped it; a failure does not stop the rest.
+- `sqa movers` ranks the stocks already in sqa.db by their return over a period
+  (`--period 1d|1w|1m|3m|6m|1y`, trading days; default `1w`) and shows the top
+  gainers and losers (`--top`, default 10; `--gainers` or `--losers` for one board),
+  each with its 1-day, 1-week, 1-month and 3-month returns and its latest volume
+  against its 20-day average. `--min-volume RATIO` keeps only moves on heavy trading;
+  `--csv FILE` saves both boards. Reads only `SQA::Store.market` and never downloads:
+  stocks whose newest price is older than the newest in the store are left out and
+  named, with a pointer to `sqa refresh`.
+
+## [0.2.1] - 2026-12-20
+### Added
+- `sqa refresh [TICKER...]` downloads newer daily prices into sqa.db: every stock already
+  in the store when no tickers are named, otherwise the named tickers (full history the
+  first time). By default every stale ticker comes from Alpaca (needs `APCA_API_KEY_ID`
+  and `APCA_API_SECRET_KEY`): tickers whose newest stored bar falls on the same day share
+  `SQA::DataFrame::Alpaca.recent_many` calls of up to 100 tickers each, so the whole store
+  updates in a few requests. A new ticker is downloaded on its own with `SQA::Stock.new`.
+  `--rotate` fetches one ticker at a time instead, dealing tickers across the price sources
+  (`--sources`, default `alpaca,yahoo_finance,fmp,alpha_vantage`): the first ticker goes
+  to the first source, the next to the next. A ticker one source cannot serve is tried on
+  the others; a source that answers with a rate limit or used-up quota is dropped for the
+  rest of the run. Either way a ticker that already has the last completed session is
+  skipped without a request. One line per ticker reports the bars added and the source,
+  or says plainly that it is still stale.
+
+### Changed
+- Require `sqa >= 0.0.40`, the first `sqa` with `SQA::DataFrame::Alpaca`.
+- Unknown options are refused, with a suggestion, instead of being taken as arguments
+  (`sqa refresh --retate` used to try to download a ticker named `--retate`).
 
 ## [0.2.0] - 2026-12-14
 ### Added
@@ -114,7 +148,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Comprehensive test suite using Minitest
 - Code quality checks with RuboCop
 
-[Unreleased]: https://github.com/madbomber/sqa-cli/compare/v0.2.0...HEAD
+[Unreleased]: https://github.com/madbomber/sqa-cli/compare/v0.2.1...HEAD
+[0.2.1]: https://github.com/madbomber/sqa-cli/compare/v0.2.0...v0.2.1
 [0.2.0]: https://github.com/madbomber/sqa-cli/compare/v0.1.0...v0.2.0
 [0.1.0]: https://github.com/madbomber/sqa-cli/releases/tag/v0.1.0
 [0.0.2]: https://github.com/madbomber/sqa-cli/releases/tag/v0.0.2

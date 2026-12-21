@@ -82,7 +82,8 @@ module SQA
       def test_every_command_is_registered_with_a_summary_and_description
         commands = App.commands.except('help', 'tree', 'version')
 
-        expected = %w[analyze backtest chart dashboard finviz genetic indicators kbs optimize pattern refresh show stream]
+        expected = %w[analyze backtest chart dashboard finviz genetic indicators kbs movers optimize pattern
+                      refresh show stream]
         assert_equal expected, commands.keys.sort
         commands.each_value do |command|
           refute_empty command.description
@@ -140,6 +141,26 @@ module SQA
         assert_empty options_for(Commands::Refresh, 'refresh')[:tickers]
         assert_equal %w[nvda amd], options_for(Commands::Refresh, 'refresh', 'NVDA', 'amd')[:tickers]
         assert_equal %w[nvda amd], options_for(Commands::Refresh, 'refresh', 'NVDA,AMD')[:tickers]
+        assert options_for(Commands::Refresh, 'refresh', '--rotate')[:rotate]
+        refute options_for(Commands::Refresh, 'refresh')[:rotate]
+        assert_equal %w[fmp yahoo_finance],
+                     options_for(Commands::Refresh, 'refresh', 'nvda', '-s', 'fmp,yahoo_finance')[:sources]
+      end
+
+      def test_refresh_sources_leave_the_tickers_after_them_alone
+        options = options_for(Commands::Refresh, 'refresh', '--rotate', '--sources', 'alpha_vantage', 'rnmby')
+
+        assert_equal %w[alpha_vantage], options[:sources]
+        assert_equal %w[rnmby], options[:tickers]
+      end
+
+      def test_a_mistyped_option_is_refused_not_taken_as_a_ticker
+        Commands::Refresh.stub(:new, ->(*) { flunk 'refresh ran' }) do
+          _, err, status = run_app('refresh', '--retate')
+
+          assert_match(/Unknown switches "--retate"/, err)
+          assert_equal 1, status
+        end
       end
 
       def test_numeric_options_keep_their_declared_type
@@ -156,6 +177,8 @@ module SQA
         assert_equal 7, options_for(Commands::Pattern, 'pattern', '-w', '7')[:window]
         assert options_for(Commands::Kbs, 'kbs', '--show-rules')[:show_rules]
         assert_equal 'variance', options_for(Commands::Optimize, 'optimize', '-m', 'variance')[:method]
+        assert_equal '3m', options_for(Commands::Movers, 'movers', '-p', '3m')[:period]
+        assert_in_delta 1.5, options_for(Commands::Movers, 'movers', '--min-volume', '1.5')[:min_volume]
       end
 
       def test_an_invalid_enum_value_fails_before_the_command_runs

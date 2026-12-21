@@ -7,94 +7,92 @@ module SQA
     module Commands
       # Refresh command - Bring daily prices in sqa.db up to date.
       #
-      # Each ticker is loaded with SQA::Stock.new, which downloads full
-      # history for a ticker the store has never seen and only the bars since
-      # the newest stored one for a ticker it has. SQA::Stock decides whether
-      # to ask at all: it skips a ticker that is already current, one asked
-      # about within SQA.config.price_recheck_minutes, and every ticker when
-      # SQA.config.lazy_update is on.
+      # The work is SQA::Refresh's (Alpaca batches) or, with --rotate,
+      # SQA::Refresh::Rotating's (one ticker at a time, dealt to the sources
+      # in turn); this command picks one, prints a line per ticker, each
+      # source dropped from a rotation, and a tally.
       class Refresh < Base
-        DEFAULTS     = { tickers: [] }.freeze
-        OPTION_TYPES = { tickers: :downcase_list }.freeze
+        DEFAULTS     = { tickers: [], rotate: false, sources: %w[alpaca yahoo_finance fmp alpha_vantage] }.freeze
+        OPTION_TYPES = { tickers: :downcase_list, sources: :downcase_list }.freeze
         DESCRIPTION  = <<~TEXT
           Download newer daily prices into sqa.db. With no tickers, every
           stock already in the store is refreshed; named tickers are refreshed,
           or downloaded in full the first time.
 
-          Each ticker goes through SQA::Stock.new, so a ticker that is already
-          current, or was checked within the last price_recheck_minutes
-          (default 30), is not asked about again. Nothing is downloaded while
-          lazy_update is on (SQA_LAZY_UPDATE). A ticker that fails is reported
-          and skipped; the rest still run.
+          By default everything comes from Alpaca in batches: tickers whose
+          newest stored bar is on the same day share requests of up to 100
+          tickers each, so a whole store updates in a few requests. Needs
+          APCA_API_KEY_ID and APCA_API_SECRET_KEY. A ticker with no stored
+          prices is downloaded in full on its own.
+
+          --rotate fetches one ticker at a time instead, dealing tickers to the
+          sources in turn: the first ticker goes to the first source, the
+          second to the next, and so on (--sources, default
+          alpaca,yahoo_finance,fmp,alpha_vantage). When a source cannot serve
+          a ticker, the next source is tried for it. A source that answers
+          with a rate limit or a used-up quota is dropped for the rest of the
+          run.
+
+          Either way, a ticker that already has the last completed session is
+          skipped without asking anyone.
 
           Examples:
             sqa refresh
             sqa refresh nvda amd
-            sqa refresh NVDA,AMD,SPY
+            sqa refresh --rotate
+            sqa refresh --rotate --sources fmp,yahoo_finance
         TEXT
 
-        # What one ticker's refresh did: the newest stored date and the bar
-        # count before and after, or the error that stopped it.
-        Outcome = Data.define(:ticker, :before_date, :after_date, :added, :error) do
-          # @return [String] one line for the report
-          def summary
-            return "skipped (#{error.class}: #{error.message})" if error
-            return "downloaded #{added} bars through #{after_date}" if before_date.nil?
-            return "up to date (#{after_date})" if added.zero?
+        # Keys of the options hash that are handed to SQA::Refresh untouched
+        # rather than parsed: :market, :stock_class, :source_classes and
+        # :session (see SQA::Refresh#initialize). They exist for tests and
+        # embedding.
+        PASSED_THROUGH = %i[market stock_class source_classes session].freeze
 
-            "#{before_date} -> #{after_date} (+#{added} bars)"
-          end
-        end
-
-        # Like every command, takes one options hash. Two extra keys exist for
-        # tests and embedding: :market (anything shaped like
-        # SQA::Store::Market; default SQA::Store.market) and :stock_class
-        # (built with ticker:; default SQA::Stock).
-        #
-        # @param options [Hash] Parsed options
+        # @param options [Hash] Parsed options, plus any of {PASSED_THROUGH}
         def initialize(options = {})
-          given        = options.to_h.transform_keys(&:to_sym)
-          @market      = given.delete(:market)
-          @stock_class = given.delete(:stock_class)
-          super(given)
+          given    = options.to_h.transform_keys(&:to_sym)
+          @refresh = given.slice(*PASSED_THROUGH).compact
+          super(given.except(*PASSED_THROUGH))
         end
 
-        # @return [Array<Outcome>]
+        # @return [Array<SQA::Refresh::Outcome>, nil] nil when there was nothing to refresh
         def execute
-          names = tickers
-          return puts('No stocks in sqa.db yet; name the tickers to download.') if names.empty?
+          run = refresher
+          return puts('No stocks in sqa.db yet; name the tickers to download.') if run.tickers.empty?
 
-          print_header("Refreshing #{names.size} ticker#{'s' unless names.size == 1}")
-          width = names.map(&:size).max
-          names.map do |name|
-            refresh_one(name).tap { puts "  #{it.ticker.upcase.ljust(width)}  #{it.summary}" }
-          end
+          count = run.tickers.size
+          print_header("Refreshing #{count} ticker#{'s' unless count == 1} via #{run.via}")
+          report(run)
         end
 
-        # The named tickers, or every stock in the store when none are named.
+        # The refresh these options ask for.
         #
-        # @return [Array<String>] lower-cased, once each
-        def tickers = (options[:tickers].empty? ? market.stock_tickers : options[:tickers]).uniq
+        # @return [SQA::Refresh] a SQA::Refresh::Rotating with --rotate
+        # @raise [ArgumentError] for a source SQA::Refresh has no adapter for
+        def refresher
+          tickers = options[:tickers]
+          return SQA::Refresh.new(tickers:, **@refresh) unless options[:rotate]
 
-        # Loads one ticker through the stock class and records what changed.
-        #
-        # @param name [String]
-        # @return [Outcome]
-        def refresh_one(name)
-          before_date  = market.last_price_date(name)
-          before_count = market.price_count(name)
-          stock_class.new(ticker: name)
-          Outcome.new(ticker: name, before_date:, after_date: market.last_price_date(name),
-                      added: market.price_count(name) - before_count, error: nil)
-        rescue StandardError => e
-          Outcome.new(ticker: name, before_date:, after_date: before_date, added: 0, error: e)
+          SQA::Refresh::Rotating.new(tickers:, sources: options[:sources], on_drop: method(:report_drop), **@refresh)
         end
 
-        private
+        # Runs the refresh, printing each ticker's line as it comes back,
+        # then the tally.
+        #
+        # @param run [SQA::Refresh]
+        # @return [Array<SQA::Refresh::Outcome>]
+        def report(run)
+          width = run.tickers.map(&:size).max
+          run.run { puts it.line(width) }.tap { puts "\n#{run.tally(it)}" }
+        end
 
-        def market = @market ||= SQA::Store.market
-
-        def stock_class = @stock_class || SQA::Stock
+        # @param source [Symbol]
+        # @param error [Exception]
+        # @return [void]
+        def report_drop(source, error)
+          puts "  -- dropping #{source} from the rotation: #{SQA::Refresh.clip(error.message)}"
+        end
       end
     end
   end
