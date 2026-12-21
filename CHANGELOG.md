@@ -6,6 +6,13 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
+### Changed
+- `sqa refresh` now runs `SQA::Refresh` (or `SQA::Refresh::Rotating` with
+  `--rotate`) from `sqa`, where its batching, rotation and outcome code moved;
+  the command only picks one and prints the lines and the tally. Output and
+  options are unchanged. Needs the `sqa` 0.0.40 checkout (`asgard dev`) until
+  0.0.40 is released.
+
 ### Added
 - `sqa movers` ranks the stocks already in sqa.db by their return over a period
   (`--period 1d|1w|1m|3m|6m|1y`, trading days; default `1w`) and shows the top
