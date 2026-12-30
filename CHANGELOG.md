@@ -6,6 +6,18 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
+### Added
+- `sqa screen 'CONDITION'` lists the stocks already in sqa.db whose latest stored
+  day meets an SQLite condition over prices and TA-Lib indicators named in it
+  (`rsi_14 < 30 AND close > sma_200`), through `SQA::Screener` in `sqa`.
+  `--order`, `--limit` and `--columns` shape the table; `--tickers`, `--as-of`,
+  `--bars` and `--stale` choose what is screened; `--csv FILE` saves the rows.
+  `--save NAME` (with `--description`, `--replace`) saves the screen in the
+  screens file, `--named NAME` runs a saved one with any options given laid over
+  it, `--all` runs every saved screen (one table each, and one CSV with the
+  screen's name in its first column), and `--list` shows them; `--file` names
+  another screens file. Reads only
+  `SQA::Store.market` and never downloads.
 
 ## [0.2.2] - 2026-12-21
 ### Changed

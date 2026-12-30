@@ -15,6 +15,7 @@ require_relative 'commands/movers'
 require_relative 'commands/optimize'
 require_relative 'commands/pattern'
 require_relative 'commands/refresh'
+require_relative 'commands/screen'
 require_relative 'commands/show'
 require_relative 'commands/stream'
 
@@ -157,6 +158,30 @@ module SQA
       opt Commands::Movers, :losers, aliases: '-l', type: :boolean, desc: 'Show only the losers'
       opt Commands::Movers, :csv, type: :string, banner: 'FILE', desc: 'Save both boards to a CSV file'
       def movers = run_command(Commands::Movers)
+
+      desc "screen ['CONDITION']", 'List the stocks in sqa.db whose latest day meets a condition'
+      long_desc Commands::Screen::DESCRIPTION, wrap: false
+      opt Commands::Screen, :order, aliases: '-o', type: :string, banner: 'SQL', desc: "Sort by, such as 'rsi_14 DESC'"
+      opt Commands::Screen, :limit, aliases: '-n', type: :numeric, banner: 'COUNT', desc: 'At most COUNT stocks'
+      opt Commands::Screen, :columns, aliases: '-c', type: :string, banner: 'NAMES',
+                                      desc: "More columns to show, such as 'atr_14 volume'"
+      opt Commands::Screen, :tickers, type: :string, banner: 'KO,IBM,...',
+                                      desc: 'Screen only these stocks (default: every stock in sqa.db)'
+      opt Commands::Screen, :as_of, aliases: '-a', type: :string, banner: 'DATE', desc: 'Screen the bars up to this date'
+      opt Commands::Screen, :bars, aliases: '-b', type: :numeric, banner: 'COUNT',
+                                   desc: 'Days of history to load for each stock (default: 500)'
+      opt Commands::Screen, :stale, type: :boolean, desc: 'Keep stocks whose prices stop before the newest date'
+      opt Commands::Screen, :named, aliases: '-N', type: :string, banner: 'NAME',
+                                    desc: 'Run a saved screen; other options replace what it saved'
+      opt Commands::Screen, :all, aliases: '-A', type: :boolean,
+                                  desc: 'Run every saved screen, one table each'
+      opt Commands::Screen, :list, aliases: '-l', type: :boolean, desc: 'List the saved screens and stop'
+      opt Commands::Screen, :save, type: :string, banner: 'NAME', desc: 'Save this screen under NAME after running it'
+      opt Commands::Screen, :description, type: :string, banner: 'TEXT', desc: 'With --save: what the screen looks for'
+      opt Commands::Screen, :replace, type: :boolean, desc: 'With --save: replace a screen already saved as NAME'
+      opt Commands::Screen, :file, type: :string, banner: 'FILE', desc: 'Screens file to read and save to'
+      opt Commands::Screen, :csv, type: :string, banner: 'FILE', desc: 'Save the matching rows to a CSV file'
+      def screen(condition = nil) = run_command(Commands::Screen, condition:)
 
       desc 'analyze', 'Run various analysis methods (FPOP, regime, seasonal)'
       long_desc Commands::ANALYZE_DESCRIPTION, wrap: false

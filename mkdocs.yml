@@ -149,6 +149,7 @@ nav:
     - Commands:
       - Analyze: commands/analyze.md
       - Movers: commands/movers.md
+      - Screen: commands/screen.md
       - Backtest: commands/backtest.md
       - Pattern Discovery: commands/pattern.md
       - Genetic Programming: commands/genetic.md

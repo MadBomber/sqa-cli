@@ -83,7 +83,7 @@ module SQA
         commands = App.commands.except('help', 'tree', 'version')
 
         expected = %w[analyze backtest chart dashboard finviz genetic indicators kbs movers optimize pattern
-                      refresh show stream]
+                      refresh screen show stream]
         assert_equal expected, commands.keys.sort
         commands.each_value do |command|
           refute_empty command.description
@@ -179,6 +179,32 @@ module SQA
         assert_equal 'variance', options_for(Commands::Optimize, 'optimize', '-m', 'variance')[:method]
         assert_equal '3m', options_for(Commands::Movers, 'movers', '-p', '3m')[:period]
         assert_in_delta 1.5, options_for(Commands::Movers, 'movers', '--min-volume', '1.5')[:min_volume]
+      end
+
+      def test_screen_takes_its_condition_as_an_argument
+        options = options_for(Commands::Screen, 'screen', 'rsi_14 < 30', '-o', 'rsi_14', '-n', '5', '-c', 'atr_14 volume',
+                              '--tickers', 'KO,IBM', '-N', 'oversold', '--stale')
+
+        assert_equal 'rsi_14 < 30', options[:condition]
+        assert_equal 'rsi_14', options[:order]
+        assert_equal 5, options[:limit]
+        assert_equal ['atr_14 volume'], options[:columns]
+        assert_equal %w[ko ibm], options[:tickers]
+        assert_equal 'oversold', options[:named]
+        assert options[:stale]
+      end
+
+      def test_screen_all_is_a_flag
+        assert options_for(Commands::Screen, 'screen', '--all')[:all]
+        assert options_for(Commands::Screen, 'screen', '-A', '-n', '5')[:all]
+        refute options_for(Commands::Screen, 'screen', 'close > 5')[:all]
+      end
+
+      def test_screen_needs_no_condition
+        options = options_for(Commands::Screen, 'screen', '--list')
+
+        assert_nil options[:condition]
+        assert options[:list]
       end
 
       def test_an_invalid_enum_value_fails_before_the_command_runs

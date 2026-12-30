@@ -85,6 +85,7 @@ sqa <command> [options]
 
 **Analysis Commands:**
 - `movers` - Rank the stocks in sqa.db: top gainers and losers over 1d/1w/1m/3m/6m/1y, with volume against the 20-day average
+- `screen` - List the stocks in sqa.db whose latest day meets a condition over prices and TA-Lib indicators (`rsi_14 < 30 AND close > sma_200`); screens can be saved and run by name
 - `analyze` - Run various analysis methods (FPOP, regime, seasonal)
 - `backtest` - Run strategy backtests on historical data
 - `genetic` - Evolve strategy parameters using genetic programming
@@ -119,6 +120,13 @@ sqa refresh --rotate                   # one ticker at a time across alpaca, yah
 sqa movers                              # top 10 each way over the last week
 sqa movers -p 1d -n 20                  # today's 20 biggest moves each way
 sqa movers -p 3m --losers --min-volume 2
+
+# Screen the stocks in sqa.db on prices and indicators
+sqa screen 'rsi_14 < 30 AND close > sma_200' -o rsi_14
+sqa screen -o 'roc_1 DESC' -n 10        # no condition: top gainers
+sqa screen 'rsi_14 < 30' --save oversold
+sqa screen --named oversold
+sqa screen --all                        # every saved screen, one table each
 
 # Run stock analysis
 sqa analyze --ticker AAPL --methods all
